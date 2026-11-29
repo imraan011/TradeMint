@@ -4,7 +4,7 @@ import { tools } from "./tools.js";
 import { AIMessage, ToolMessage } from "@langchain/core/messages";
 
 const model = new ChatGoogleGenerativeAI({
-    model: "gemini-3.1-flash-lite",
+    model: "gemini-3.8-flash",
     apiKey: process.env.GOOGLE_API_KEY,
     temperature: 0.5,
 }).bindTools(Object.values(tools));

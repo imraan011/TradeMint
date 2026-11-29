@@ -6,7 +6,7 @@ import { initSocketServer } from "./src/socket/socket.server.js";
 import http from "http";
 
 // MongoDB Atlas DNS fallback
-dns.setServers(["8.8.8.8", "0.0.0.0"]);
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 connectDB();
 
