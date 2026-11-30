@@ -13,8 +13,7 @@ const jwt = require("jsonwebtoken");
 // Production me env se aayega. Dev/test me har restart pe naya random secret —
 // hardcode se kahin better, source code se guess nahi ho sakta.
 const JWT_SECRET = process.env.JWT_SECRET ?? randomBytes(32).toString("hex");
-const JWT_REFRESH_SECRET =
-    process.env.JWT_REFRESH_SECRET ?? randomBytes(32).toString("hex");
+const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? randomBytes(32).toString("hex");
 
 // Auth tokens generate karke cookie set karta hai aur response bhejta hai
 function sendAuthResponse(res, user, statusCode = 200) {
@@ -80,14 +79,17 @@ export async function registerUser(req, res) {
             roles: roles ?? "USER",
         });
 
-        // notification publish to queue with event name AUTH_NOTIFICATION.USER_CREATED in rabbitmq
-        await publishToQueue("AUTH_NOTIFICATION.USER_CREATED", {
-            id: user._id,
-            username: user.username,
-            email: user.email,
-            fullname: user.fullname,
-
-        });
+        await Promise.all([
+            // notification publish to queue with event name AUTH_NOTIFICATION.USER_CREATED in rabbitmq
+            publishToQueue("AUTH_NOTIFICATION.USER_CREATED", {
+                id: user._id,
+                username: user.username,
+                email: user.email,
+                fullname: user.fullname,
+            }),
+            // publish to queue with event name AUTH_SELLER_DASHBOARD.USER_CREATED in rabbitmq
+            publishToQueue("AUTH_SELLER_DASHBOARD.USER_CREATED", user),
+        ]);
 
         return sendAuthResponse(res, user, 201);
     } catch (error) {
@@ -170,12 +172,7 @@ export async function logoutUser(req, res) {
         });
     }
 
-    await redis.set(
-        `blacklist:${refreshToken}`,
-        "true",
-        "EX",
-        7 * 24 * 60 * 60,
-    ); // 7 days in seconds
+    await redis.set(`blacklist:${refreshToken}`, "true", "EX", 7 * 24 * 60 * 60); // 7 days in seconds
 
     res.clearCookie("refreshToken");
     return res.status(200).json({
@@ -212,8 +209,7 @@ export async function getUserAddresses(req, res) {
 export async function addUserAddress(req, res) {
     try {
         const userId = req.user.id;
-        const { street, city, state, pincode, country, phone, isDefault } =
-            req.body;
+        const { street, city, state, pincode, country, phone, isDefault } = req.body;
 
         const user = await userModel.findOneAndUpdate(
             { _id: userId },

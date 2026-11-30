@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { uploadImage } from "../services/imagekit.service.js";
 import { ProductModel } from "../models/product.model.js";
+import { publishToQueue } from "../broker/broker.js";
 
 //accept multipart/form-data with images : {title , description, price.amount, price.currency, images[] }
 export async function createProductController(req, res) {
@@ -41,6 +42,8 @@ export async function createProductController(req, res) {
                 id: img.id,
             })),
         });
+
+        await publishToQueue("PRODUCT_SELLER_DASHBOARD.PRODUCT_CREATED", { product });
 
         return res.status(201).json({
             success: true,
