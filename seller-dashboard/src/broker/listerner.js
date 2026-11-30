@@ -1,4 +1,4 @@
-import { sendEmail } from "../email.js";
+// import { sendEmail } from "../email.js";
 import { subscribeToQueue } from "./broker.js";
 
 // recipient ka naam safely extract karne ke liye (object ya string dono handle karta hai)
