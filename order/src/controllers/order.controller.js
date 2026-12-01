@@ -1,6 +1,7 @@
 import axios from "axios";
 import OrderModel from "../models/order.model.js";
 import mongoose from "mongoose";
+import { publishToQueue } from "../broker/broker.js";
 
 export const createOrderController = async (req, res) => {
     try {
@@ -82,6 +83,8 @@ export const createOrderController = async (req, res) => {
         });
 
         await order.save();
+
+        await publishToQueue("ORDER_SELLER_DASHBOARD.ORDER_CREATED", order); // Notify other services about the new order
 
         return res.status(201).json({
             success: true,

@@ -43,7 +43,13 @@ export async function createProductController(req, res) {
             })),
         });
 
-        await publishToQueue("PRODUCT_SELLER_DASHBOARD.PRODUCT_CREATED", { product });
+        await publishToQueue("PRODUCT_SELLER_DASHBOARD.PRODUCT_CREATED", product);
+        await publishToQueue("PRODUCT_NOTIFICATION.PRODUCT_CREATED", {
+            email: req.user.email,
+            productId: product._id,
+            sellerId: sellerId,
+            fullname: req.user.fullname || req.user.username || "Seller", 
+        });
 
         return res.status(201).json({
             success: true,

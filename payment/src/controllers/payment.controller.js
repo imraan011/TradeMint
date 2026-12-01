@@ -35,6 +35,17 @@ export const createPaymentController = async (req, res) => {
             status: "pending",
         });
 
+        await publishToQueue("PAYMENT_NOTIFICATION.PAYMENT_INITIATED", {
+            email: req.user.email,
+            orderId: payment.order,
+            paymentId: payment._id,
+            amount: payment.amount,
+            currency: payment.currency,
+            fullname: req.user.fullname || req.user.username || "Customer",
+        });
+
+        await publishToQueue("PAYMENT_SELLER_DASHBOARD.PAYMENT_INITIATED", payment);
+
         return res.status(201).json({
             success: true,
             message: "Payment initialized successfully",
@@ -90,6 +101,8 @@ export const verifyPaymentController = async (req, res) => {
             currency: payment.currency,
             fullname: req.user.fullname || req.user.username || "Customer",
         });
+
+        await publishToQueue("PAYMENT_SELLER_DASHBOARD.PAYMENT_COMPLETED", payment);
 
         return res.status(200).json({
             success: true,
