@@ -10,6 +10,10 @@ connectToRabbitMQ().then(() => {
 
 app.use(express.json());
 
+// service health check ke liye endpoint
 app.get("/", (req, res) => {
-    res.send("Notification Service is running");
+    res.status(200).json({
+        success: true,
+        data: { service: "notification", status: "ok" },
+    });
 });
