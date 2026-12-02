@@ -15,9 +15,9 @@ const jwt = require("jsonwebtoken");
 const JWT_SECRET = process.env.JWT_SECRET ?? randomBytes(32).toString("hex");
 const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? randomBytes(32).toString("hex");
 
-// Auth tokens generate karke cookie set karta hai aur response bhejta hai
-function sendAuthResponse(res, user, statusCode = 200) {
-    const accessToken = jwt.sign(
+// Access token generate karta hai — login, register aur refresh teeno me reuse hota hai
+function signAccessToken(user) {
+    return jwt.sign(
         {
             id: user._id,
             username: user.username,
@@ -27,6 +27,21 @@ function sendAuthResponse(res, user, statusCode = 200) {
         JWT_SECRET,
         { expiresIn: "15m" },
     );
+}
+
+// Response me bhejne ke liye safe user summary banata hai
+function formatAuthUser(user) {
+    return {
+        id: user._id,
+        username: user.username,
+        email: user.email,
+        roles: user.roles,
+    };
+}
+
+// Auth tokens generate karke cookie set karta hai aur response bhejta hai
+function sendAuthResponse(res, user, statusCode = 200) {
+    const accessToken = signAccessToken(user);
 
     const refreshToken = jwt.sign({ id: user._id }, JWT_REFRESH_SECRET, {
         expiresIn: "7d",
@@ -41,12 +56,7 @@ function sendAuthResponse(res, user, statusCode = 200) {
         success: true,
         data: {
             accessToken,
-            user: {
-                id: user._id,
-                username: user.username,
-                email: user.email,
-                roles: user.roles,
-            },
+            user: formatAuthUser(user),
         },
     });
 }
@@ -178,6 +188,63 @@ export async function logoutUser(req, res) {
     return res.status(200).json({
         success: true,
     });
+}
+
+/**
+ * Issues a new short-lived access token from a valid, non-blacklisted httpOnly refreshToken cookie.
+ * Enables silent session restoration on page reload and transparent recovery after 15m access token expiry.
+ */
+export async function refreshAccessToken(req, res) {
+    try {
+        const refreshToken = req.cookies?.refreshToken;
+        if (!refreshToken) {
+            return res.status(401).json({
+                success: false,
+                error: { message: "Refresh token missing" },
+            });
+        }
+
+        // logout ke baad blacklist hua token reject karo
+        const isBlacklisted = await redis.get(`blacklist:${refreshToken}`);
+        if (isBlacklisted) {
+            return res.status(401).json({
+                success: false,
+                error: { message: "Refresh token has been revoked" },
+            });
+        }
+
+        let decoded;
+        try {
+            decoded = jwt.verify(refreshToken, JWT_REFRESH_SECRET);
+        } catch {
+            return res.status(401).json({
+                success: false,
+                error: { message: "Invalid or expired refresh token" },
+            });
+        }
+
+        const user = await userModel.findById(decoded.id).select("-password");
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                error: { message: "User not found" },
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                accessToken: signAccessToken(user),
+                user: formatAuthUser(user),
+            },
+        });
+    } catch (error) {
+        console.error("Error in refreshAccessToken:", error);
+        return res.status(500).json({
+            success: false,
+            error: { message: "Internal server error" },
+        });
+    }
 }
 
 // user ke addresses fetch karta hai

@@ -11,6 +11,7 @@ import {
     getUserAddresses,
     loginUser,
     logoutUser,
+    refreshAccessToken,
     registerUser,
 } from "../controllers/auth.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
@@ -20,6 +21,7 @@ const router = Router();
 // auth routes
 router.post("/register", registerUserValidations, registerUser);
 router.post("/login", loginUserValidations, loginUser);
+router.post("/refresh", refreshAccessToken);
 router.post("/logout", logoutUser);
 router.get("/me", authMiddleware, getMe);
 
