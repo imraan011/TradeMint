@@ -1,0 +1,13 @@
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
+
+.pagination {
+  @include flex-center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.info {
+  font-size: $text-sm;
+  color: var(--text-muted);
+}
