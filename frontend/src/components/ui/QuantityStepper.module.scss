@@ -1,0 +1,36 @@
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background-color: var(--bg);
+}
+
+.btn {
+  @include flex-center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+
+  &:hover:not(:disabled) {
+    background-color: var(--surface);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.value {
+  min-width: 32px;
+  text-align: center;
+  font-size: $text-sm;
+  font-weight: 500;
+}

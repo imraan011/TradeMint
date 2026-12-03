@@ -1,0 +1,38 @@
+@use "@/styles/variables" as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.label {
+  font-size: $text-sm;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.select {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: $text-sm;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.15s ease;
+
+  &:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+}
+
+.hasError {
+  border-color: var(--danger);
+}
+
+.error {
+  font-size: $text-xs;
+  color: var(--danger);
+}
