@@ -1,0 +1,70 @@
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
+
+.button {
+  @include flex-center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-weight: 500;
+  transition: background-color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.sm {
+  padding: 6px 12px;
+  font-size: $text-sm;
+}
+
+.md {
+  padding: 10px 16px;
+  font-size: $text-sm;
+}
+
+.lg {
+  padding: 12px 22px;
+  font-size: $text-base;
+}
+
+.primary {
+  background-color: var(--primary);
+  color: var(--primary-contrast);
+
+  &:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+}
+
+.secondary {
+  background-color: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+
+  &:hover:not(:disabled) {
+    background-color: #ececef;
+  }
+}
+
+.ghost {
+  background-color: transparent;
+  color: var(--text);
+
+  &:hover:not(:disabled) {
+    background-color: var(--surface);
+  }
+}
+
+.danger {
+  background-color: var(--danger);
+  color: #ffffff;
+
+  &:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+}
