@@ -1,16 +1,26 @@
+@use "reset";
+
 :root {
-    --bg: #ffffff;
-    --surface: #f7f7f8;
-    --border: #e5e7eb;
-    --text: #111827;
-    --text-muted: #6b7280;
-    --primary: #111827;
-    --primary-contrast: #fff;
-    --accent: #2563eb;
-    --danger: #dc2626;
-    --success: #16a34a;
-    --warning: #d97706;
-    --radius: 10px;
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    --font: "Inter", system-ui, sans-serif;
+  --bg: #ffffff;
+  --surface: #f7f7f8;
+  --border: #e5e7eb;
+  --text: #111827;
+  --text-muted: #6b7280;
+  --primary: #111827;
+  --primary-contrast: #ffffff;
+  --accent: #2563eb;
+  --danger: #dc2626;
+  --success: #16a34a;
+  --warning: #d97706;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --font: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
