@@ -1,0 +1,30 @@
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
+
+.empty {
+  @include flex-center;
+  flex-direction: column;
+  text-align: center;
+  padding: 48px 16px;
+  gap: 8px;
+}
+
+.icon {
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.title {
+  font-size: $text-lg;
+  font-weight: 600;
+}
+
+.text {
+  font-size: $text-sm;
+  color: var(--text-muted);
+  max-width: 360px;
+}
+
+.action {
+  margin-top: 12px;
+}
