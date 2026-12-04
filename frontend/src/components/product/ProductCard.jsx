@@ -1,6 +1,7 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ImageOff, ShoppingCart } from "lucide-react";
-import toast from "react-hot-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { useAddToCart } from "@/hooks/useCart";
 import { Button } from "@/components/ui/Button";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { StockBadge } from "./StockBadge";
@@ -8,6 +9,9 @@ import styles from "./ProductCard.module.scss";
 
 export function ProductCard({ product, onAddToCart }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
+  const addMutation = useAddToCart();
   const id = product._id ?? product.id;
   const imgSrc = product.image?.[0]?.thumbnail || product.image?.[0]?.url;
   const isOutOfStock = (product.stock ?? 0) <= 0;
@@ -19,7 +23,11 @@ export function ProductCard({ product, onAddToCart }) {
       onAddToCart(product);
       return;
     }
-    toast("Cart will be connected in Phase F");
+    if (!isAuthenticated) {
+      navigate("/login", { state: { from: location } });
+      return;
+    }
+    addMutation.mutate({ productId: id, quantity: 1 });
   };
 
   return (
@@ -69,6 +77,7 @@ export function ProductCard({ product, onAddToCart }) {
             size="sm"
             variant="secondary"
             disabled={isOutOfStock}
+            loading={addMutation.isPending}
             onClick={handleAdd}
             aria-label={`Add ${product.title} to cart`}
           >
