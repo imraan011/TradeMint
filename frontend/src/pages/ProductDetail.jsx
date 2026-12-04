@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ShoppingBag, ShoppingCart } from "lucide-react";
-import toast from "react-hot-toast";
 import { useProduct } from "@/hooks/useProduct";
 import { useAuth } from "@/hooks/useAuth";
+import { useAddToCart } from "@/hooks/useCart";
 import { getErrorMessage } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -19,6 +19,7 @@ export function ProductDetail() {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated } = useAuth();
+  const addMutation = useAddToCart();
   const [quantity, setQuantity] = useState(1);
 
   const { data: product, isLoading, isError, error, refetch } = useProduct(id);
@@ -74,15 +75,16 @@ export function ProductDetail() {
       navigate("/login", { state: { from: location } });
       return;
     }
-    toast("Cart mutations will be connected in Phase F");
+    addMutation.mutate({ productId: product._id ?? product.id, quantity });
   };
 
-  const handleBuyNow = () => {
+  const handleBuyNow = async () => {
     if (!isAuthenticated) {
       navigate("/login", { state: { from: location } });
       return;
     }
-    toast("Buy now checkout will be connected in Phase F/H");
+    await addMutation.mutateAsync({ productId: product._id ?? product.id, quantity });
+    navigate("/checkout");
   };
 
   return (
@@ -135,6 +137,7 @@ export function ProductDetail() {
               <Button
                 size="lg"
                 disabled={isOutOfStock}
+                loading={addMutation.isPending}
                 onClick={handleAddToCart}
                 className={styles.actionBtn}
               >
@@ -145,7 +148,7 @@ export function ProductDetail() {
               <Button
                 variant="secondary"
                 size="lg"
-                disabled={isOutOfStock}
+                disabled={isOutOfStock || addMutation.isPending}
                 onClick={handleBuyNow}
                 className={styles.actionBtn}
               >

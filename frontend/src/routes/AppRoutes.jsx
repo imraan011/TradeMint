@@ -5,6 +5,7 @@ import { RoleRoute } from "@/routes/RoleRoute";
 import { Home } from "@/pages/Home";
 import { ProductList } from "@/pages/ProductList";
 import { ProductDetail } from "@/pages/ProductDetail";
+import { Cart } from "@/pages/Cart";
 import { Login } from "@/pages/Login";
 import { Register } from "@/pages/Register";
 
@@ -28,10 +29,7 @@ export function AppRoutes() {
         <Route path="/register" element={<Register />} />
 
         <Route element={<ProtectedRoute />}>
-          <Route
-            path="/cart"
-            element={<StubPage title="Cart" note="Shopping cart will be added in Phase F." />}
-          />
+          <Route path="/cart" element={<Cart />} />
           <Route
             path="/checkout"
             element={<StubPage title="Checkout" note="Checkout flow will be added in Phase H." />}
