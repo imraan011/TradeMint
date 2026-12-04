@@ -8,6 +8,8 @@ import { ProductDetail } from "@/pages/ProductDetail";
 import { Cart } from "@/pages/Cart";
 import { Checkout } from "@/pages/Checkout";
 import { PaymentResult } from "@/pages/PaymentResult";
+import { Orders } from "@/pages/Orders";
+import { OrderDetail } from "@/pages/OrderDetail";
 import { Profile } from "@/pages/Profile";
 import { Login } from "@/pages/Login";
 import { Register } from "@/pages/Register";
@@ -35,14 +37,8 @@ export function AppRoutes() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/payment/result" element={<PaymentResult />} />
-          <Route
-            path="/orders"
-            element={<StubPage title="My Orders" note="Order history will be added in Phase J." />}
-          />
-          <Route
-            path="/orders/:id"
-            element={<StubPage title="Order Detail" note="Order details will be added in Phase J." />}
-          />
+          <Route path="/orders" element={<Orders />} />
+          <Route path="/orders/:id" element={<OrderDetail />} />
           <Route path="/profile" element={<Profile />} />
 
           <Route element={<RoleRoute allow={["SELLER"]} />}>
