@@ -1,0 +1,63 @@
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  font-size: $text-xl;
+  font-weight: 700;
+}
+
+.mobileFilterBtn {
+  @include md {
+    display: none;
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+
+  @include md {
+    grid-template-columns: 240px 1fr;
+  }
+}
+
+.sidebar {
+  display: none;
+
+  @include md {
+    display: block;
+    position: sticky;
+    top: 84px;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.pagination {
+  @include flex-center;
+  gap: 12px;
+}
+
+.pageLabel {
+  font-size: $text-sm;
+  color: var(--text-muted);
+}
