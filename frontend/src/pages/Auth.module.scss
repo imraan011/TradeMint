@@ -1,0 +1,94 @@
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
+
+.page {
+  @include flex-center;
+  min-height: calc(100vh - 64px);
+  padding: 24px 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: $radius-lg;
+  box-shadow: var(--shadow);
+  padding: 24px;
+}
+
+.title {
+  font-size: $text-2xl;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  font-size: $text-sm;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.roleToggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.roleBtn {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  font-size: $text-sm;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    color: var(--text);
+  }
+}
+
+.roleBtnActive {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  color: var(--primary-contrast);
+
+  &:hover {
+    color: var(--primary-contrast);
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+
+  @include md {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.footer {
+  margin-top: 18px;
+  text-align: center;
+  font-size: $text-sm;
+  color: var(--text-muted);
+}
+
+.link {
+  color: var(--accent);
+  font-weight: 500;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
