@@ -1,0 +1,107 @@
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.hero {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: $radius-lg;
+  padding: 28px 20px;
+
+  @include md {
+    padding: 48px 40px;
+  }
+}
+
+.heroContent {
+  max-width: 580px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eyebrow {
+  font-size: $text-xs;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.heroTitle {
+  font-size: $text-2xl;
+  font-weight: 800;
+  line-height: 1.2;
+
+  @include md {
+    font-size: 2rem;
+  }
+}
+
+.heroText {
+  font-size: $text-base;
+  color: var(--text-muted);
+}
+
+.heroActions {
+  margin-top: 8px;
+  display: flex;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sectionTitle {
+  font-size: $text-xl;
+  font-weight: 700;
+}
+
+.viewAll {
+  font-size: $text-sm;
+  font-weight: 500;
+  color: var(--accent);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+
+  @include md {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.tile {
+  padding: 16px;
+  text-align: center;
+  font-size: $text-sm;
+  font-weight: 600;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--primary);
+    background-color: var(--bg);
+  }
+}
