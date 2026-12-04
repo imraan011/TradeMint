@@ -1,168 +1,123 @@
-<div align="center">
+# Seller Dashboard Service
 
-# TradeMint
+[← TradeMint overview](../README.md) · Port `3007`
 
-**An e-commerce marketplace backend built as Node.js microservices**
+Keeps its own copy of users, products, orders and payments from events, for seller views.
 
-![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
-![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
-![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?logo=rabbitmq&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=white)
-
-[Architecture](#architecture) · [Services](#services) · [Getting started](#getting-started) · [Roadmap](#roadmap)
-
-</div>
-
-## Features
-
-- JWT auth with refresh tokens and Redis-based logout blacklist
-- Buyer and seller roles
-- Product catalogue with image upload, search and price filters
-- Cart and server-side priced checkout
-- Razorpay payments with signature verification
-- Event-driven email notifications over RabbitMQ
-- AI shopping assistant (LangGraph + Gemini), in progress
+> **Status: in progress.**
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    C[Client] -->|REST| A[Auth :3000]
-    C -->|REST| P[Product :3001]
-    C -->|REST| CA[Cart :3002]
-    C -->|REST| O[Order :3003]
-    C -->|REST| PA[Payment :3004]
-    C -->|Socket.IO| AI[AI Buddy :3005]
-    C -->|REST| S[Seller Dashboard :3007]
-
-    O -->|HTTP| CA
-    O -->|HTTP| P
-    PA -->|HTTP| O
-    AI -->|HTTP| P
-    AI -->|HTTP| CA
-
-    A & P & PA -->|events| MQ[(RabbitMQ)]
-    O -->|events| MQ
-    MQ --> N[Notification :3006]
-    MQ --> S
+    MQ[(RabbitMQ)] --> L[Queue listeners]
+    L --> DB[(Dashboard MongoDB)]
+    S[Seller] --> R[Routes]
+    R --> AU[Seller role check]
+    AU --> CT[Seller controller]
+    CT --> DB
 ```
 
-## Request flow: buying a product
+## Folder structure
+
+```text
+seller-dashboard/
+├── .env.example
+├── package.json
+├── server.js
+└── src/
+    ├── app.js
+    ├── broker/
+    │   ├── broker.js
+    │   └── listerner.js
+    ├── controllers/
+    │   └── seller.controller.js
+    ├── db/
+    │   └── db.js
+    ├── middlewares/
+    │   └── auth.middleware.js
+    ├── models/
+    │   ├── order.model.js
+    │   ├── payment.model.js
+    │   ├── product.model.js
+    │   └── user.model.js
+    └── routes/
+        └── seller.route.js
+```
+
+## How it works
+
+### Data sync and read
 
 ```mermaid
 sequenceDiagram
-    actor U as Buyer
-    participant A as Auth
-    participant P as Product
-    participant CA as Cart
-    participant O as Order
-    participant PA as Payment
+    participant X as Other services
     participant MQ as RabbitMQ
-    participant N as Notification
-    U->>A: Log in
-    A-->>U: Access token
-    U->>P: Browse products
-    U->>CA: Add to cart
-    U->>O: Place order
-    O->>CA: Read cart
-    O->>P: Read price and stock
-    O-->>U: Order created
-    U->>PA: Create payment
-    PA->>O: Read order total
-    U->>PA: Verify payment
-    PA->>MQ: Payment completed
-    MQ->>N: Deliver event
-    N-->>U: Email
+    participant SD as Seller Dashboard
+    participant DB as MongoDB
+    participant S as Seller
+    X->>MQ: User, product, order, payment events
+    MQ->>SD: Deliver
+    SD->>DB: Create or update local copy
+    S->>SD: GET /api/seller/dashboard/metrics
+    SD->>DB: Count and aggregate
+    SD-->>S: totalSales, totalRevenue, topProducts
 ```
 
-## Communication between services
+## API
 
-| Type | Used for | Examples |
+All routes need a `SELLER` access token.
+
+| Method | Endpoint | Description |
 |---|---|---|
-| HTTP (synchronous) | Data needed right away | Order → Cart, Product; Payment → Order |
-| RabbitMQ (asynchronous) | Side effects | Emails, seller dashboard sync |
-| Socket.IO | Live chat | Client ↔ AI Buddy |
+| GET | `/api/seller/dashboard/metrics` | Sales, revenue, top products |
+| GET | `/api/seller/dashboard/orders` | Orders |
+| GET | `/api/seller/dashboard/products` | Products and low-stock list (below 10) |
 
-## Event catalogue
+## Events consumed
 
-| Publisher | Queue |
+- `AUTH_SELLER_DASHBOARD.USER_CREATED`
+- `PRODUCT_SELLER_DASHBOARD.PRODUCT_CREATED`
+- `ORDER_SELLER_DASHBOARD.ORDER_CREATED`
+- `PAYMENT_SELLER_DASHBOARD.PAYMENT_INITIATED`
+- `PAYMENT_SELLER_DASHBOARD.PAYMENT_COMPLETED`
+
+## Data model: Local collections
+
+| Collection | Type | Source |
+|---|---|---|
+| User | Copy | From Auth events |
+| Product | Copy | From Product events |
+| Order | Copy | From Order events |
+| Payment | Copy | From Payment events |
+
+## Error responses
+
+| Status | When |
 |---|---|
-| Auth | `AUTH_NOTIFICATION.USER_CREATED` |
-| Auth | `AUTH_SELLER_DASHBOARD.USER_CREATED` |
-| Product | `PRODUCT_NOTIFICATION.PRODUCT_CREATED` |
-| Product | `PRODUCT_SELLER_DASHBOARD.PRODUCT_CREATED` |
-| Order | `ORDER_SELLER_DASHBOARD.ORDER_CREATED` |
-| Payment | `PAYMENT_NOTIFICATION.PAYMENT_INITIATED` |
-| Payment | `PAYMENT_NOTIFICATION.PAYMENT_COMPLETED` |
-| Payment | `PAYMENT_NOTIFICATION.PAYMENT_FAILED` |
-| Payment | `PAYMENT_SELLER_DASHBOARD.PAYMENT_INITIATED` |
-| Payment | `PAYMENT_SELLER_DASHBOARD.PAYMENT_COMPLETED` |
+| 401 | Missing or invalid token |
+| 403 | Not a seller |
+| 500 | Server error |
 
-## Authentication across services
+## Environment variables
 
-Auth signs the access token. Other services verify it locally with the shared `JWT_SECRET` and check the role, without calling Auth.
+Create `.env` inside this folder.
 
-## Services
-
-| Service | Port | Responsibility | Status | Docs |
-|---|---|---|---|---|
-| Auth | 3000 | Accounts, tokens, addresses | Implemented | [README](./auth/README.md) |
-| Product | 3001 | Catalogue and images | Implemented | [README](./product/README.md) |
-| Cart | 3002 | Shopping cart | Implemented | [README](./cart/README.md) |
-| Order | 3003 | Checkout and orders | Implemented | [README](./order/README.md) |
-| Payment | 3004 | Razorpay payments | Implemented | [README](./payment/README.md) |
-| AI Buddy | 3005 | Chat assistant | In progress | [README](./ai-buddy/README.md) |
-| Notification | 3006 | Emails | Implemented | [README](./notification/README.md) |
-| Seller Dashboard | 3007 | Seller views | In progress | [README](./seller-dashboard/README.md) |
-
-The React + Vite frontend (`frontend/`) is in progress: UI components and API client are set up, routing and pages are pending.
-
-## Tech stack
-
-| Area | Tools |
+| Variable | Purpose |
 |---|---|
-| Runtime | Node.js, Express 5 |
-| Data | MongoDB (Mongoose), Redis |
-| Messaging | RabbitMQ |
-| Auth | JWT, bcrypt |
-| Integrations | Razorpay, ImageKit, Gmail OAuth2, Google Gemini |
-| Testing | Jest, Supertest, mongodb-memory-server |
+| `MONGODB_URI` | MongoDB connection string |
+| `JWT_SECRET` | Access token secret, same value in every service |
+| `RABBITMQ_URL` | RabbitMQ connection URL |
 
-## Getting started
-
-**Prerequisites:** Node.js (a current LTS), MongoDB, RabbitMQ, Redis, and keys for Razorpay, ImageKit, Gmail OAuth2 and Gemini.
+## Run locally
 
 ```bash
-git clone <repo-url>
-cd TradeMint
-```
-
-Each service is independent. Create its `.env` (variables are listed in that service's README), then in a separate terminal:
-
-```bash
-cd <service>
+cd seller-dashboard
 npm install
-npm run dev      # for auth use: node server.js
+npm run dev
 ```
 
-## Typical buyer flow
+## Known limitations
 
-1. Register or log in (Auth)
-2. Browse products (Product)
-3. Add to cart (Cart)
-4. Place order (Order)
-5. Pay and verify (Payment), then receive email (Notification)
-
-## Testing
-
-Auth, Product, Cart, Order and Payment have Jest suites. Run `npm test` inside the service folder.
-
-## Roadmap
-
-- [ ] Finish frontend routing and pages
-- [ ] Seller-wise filtering in Seller Dashboard
-- [ ] Conversation memory for AI Buddy
-- [ ] Service URLs from environment variables
-- [ ] Docker Compose and API gateway
-- [ ] Update order status after payment
+- Seller filtering is not working yet: queries use `req.user._id` (the token carries `id`), and order and payment data need a seller reference.
+- No automated tests.
