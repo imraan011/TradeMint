@@ -4,6 +4,72 @@
 
 Turns the cart into an order, using prices fetched from the Product Service rather than from the client.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    C[Client] --> R[Routes]
+    R --> AU[Role check]
+    AU --> V[Validator]
+    V --> CT[Order controller]
+    CT -->|HTTP| CA[Cart :3002]
+    CT -->|HTTP| P[Product :3001]
+    CT --> DB[(MongoDB)]
+    CT --> MQ[(RabbitMQ)]
+    PA[Payment :3004] -->|reads order| R
+```
+
+## Folder structure
+
+```text
+order/
+├── .env.example
+├── jest.config.cjs
+├── package.json
+├── server.js
+└── src/
+    ├── __tests__/
+    ├── app.js
+    ├── broker/
+    │   └── broker.js
+    ├── controllers/
+    │   └── order.controller.js
+    ├── db/
+    │   └── db.js
+    ├── middlewares/
+    │   ├── auth.middleware.js
+    │   └── validation.middleware.js
+    ├── models/
+    │   └── order.model.js
+    └── routes/
+        └── order.route.js
+```
+
+## How it works
+
+### Checkout
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant O as Order
+    participant CA as Cart
+    participant P as Product
+    participant DB as MongoDB
+    participant MQ as RabbitMQ
+    C->>O: POST /api/orders
+    O->>CA: GET /api/cart (same token)
+    alt Cart empty
+        O-->>C: 400
+    else Has items
+        O->>P: GET /api/products/:id for each item
+        O->>O: Check stock, add tax and shipping
+        O->>DB: Save order
+        O->>MQ: Publish ORDER_CREATED
+        O-->>C: 201 order
+    end
+```
+
 ## API
 
 All routes need a `USER` access token.
@@ -29,6 +95,36 @@ All routes need a `USER` access token.
 3. Add 18% tax; shipping is ₹50, free when the subtotal is above ₹1000
 4. Save the order as `pending`
 5. Publish `ORDER_SELLER_DASHBOARD.ORDER_CREATED`
+
+## Data model: Order
+
+| Field | Type | Notes |
+|---|---|---|
+| user | ObjectId | Buyer |
+| items[] | Array | productId, quantity, price { amount, currency } |
+| shippingAddress | Subdocument | street, city, state, pincode, country |
+| status | String | PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELED (lowercase also accepted) |
+| totalAmount | Number | Subtotal + tax + shipping |
+| tax / shippingCharges | Number | Computed at checkout |
+
+## Price calculation example
+
+| Part | Amount |
+|---|---|
+| Subtotal | ₹800 |
+| Tax (18%) | ₹144 |
+| Shipping (subtotal not above ₹1000) | ₹50 |
+| **Total** | **₹994** |
+
+## Error responses
+
+| Status | When |
+|---|---|
+| 400 | Empty cart, invalid id, or order no longer pending |
+| 401 | Missing or invalid token |
+| 403 | Order belongs to another user |
+| 404 | Order not found |
+| 500 | Out of stock, dependent service failure, or server error |
 
 ## Environment variables
 

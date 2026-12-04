@@ -48,6 +48,61 @@ flowchart LR
     MQ --> S
 ```
 
+## Request flow: buying a product
+
+```mermaid
+sequenceDiagram
+    actor U as Buyer
+    participant A as Auth
+    participant P as Product
+    participant CA as Cart
+    participant O as Order
+    participant PA as Payment
+    participant MQ as RabbitMQ
+    participant N as Notification
+    U->>A: Log in
+    A-->>U: Access token
+    U->>P: Browse products
+    U->>CA: Add to cart
+    U->>O: Place order
+    O->>CA: Read cart
+    O->>P: Read price and stock
+    O-->>U: Order created
+    U->>PA: Create payment
+    PA->>O: Read order total
+    U->>PA: Verify payment
+    PA->>MQ: Payment completed
+    MQ->>N: Deliver event
+    N-->>U: Email
+```
+
+## Communication between services
+
+| Type | Used for | Examples |
+|---|---|---|
+| HTTP (synchronous) | Data needed right away | Order → Cart, Product; Payment → Order |
+| RabbitMQ (asynchronous) | Side effects | Emails, seller dashboard sync |
+| Socket.IO | Live chat | Client ↔ AI Buddy |
+
+## Event catalogue
+
+| Publisher | Queue |
+|---|---|
+| Auth | `AUTH_NOTIFICATION.USER_CREATED` |
+| Auth | `AUTH_SELLER_DASHBOARD.USER_CREATED` |
+| Product | `PRODUCT_NOTIFICATION.PRODUCT_CREATED` |
+| Product | `PRODUCT_SELLER_DASHBOARD.PRODUCT_CREATED` |
+| Order | `ORDER_SELLER_DASHBOARD.ORDER_CREATED` |
+| Payment | `PAYMENT_NOTIFICATION.PAYMENT_INITIATED` |
+| Payment | `PAYMENT_NOTIFICATION.PAYMENT_COMPLETED` |
+| Payment | `PAYMENT_NOTIFICATION.PAYMENT_FAILED` |
+| Payment | `PAYMENT_SELLER_DASHBOARD.PAYMENT_INITIATED` |
+| Payment | `PAYMENT_SELLER_DASHBOARD.PAYMENT_COMPLETED` |
+
+## Authentication across services
+
+Auth signs the access token. Other services verify it locally with the shared `JWT_SECRET` and check the role, without calling Auth.
+
 ## Services
 
 | Service | Port | Responsibility | Status | Docs |

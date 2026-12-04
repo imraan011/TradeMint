@@ -6,6 +6,73 @@ Chat assistant over Socket.IO, built with LangGraph and Google Gemini. It can se
 
 > **Status: in progress.**
 
+## Architecture
+
+```mermaid
+flowchart LR
+    C[Client] <-->|Socket.IO| SS[Socket server]
+    SS --> JWT[Token check]
+    JWT --> AG[LangGraph agent]
+    AG <--> G[Google Gemini]
+    AG --> T[Tools]
+    T -->|HTTP| P[Product :3001]
+    T -->|HTTP| CA[Cart :3002]
+```
+
+## Folder structure
+
+```text
+ai-buddy/
+├── .env.example
+├── package.json
+├── server.js
+└── src/
+    ├── agent/
+    │   ├── agent.js
+    │   └── tools.js
+    ├── app.js
+    ├── controllers/
+    │   └── ai.controller.js
+    ├── db/
+    │   └── db.js
+    ├── middlewares/
+    │   └── auth.middleware.js
+    ├── routes/
+    │   └── ai.route.js
+    └── socket/
+        └── socket.server.js
+```
+
+## How it works
+
+### Agent graph
+
+```mermaid
+flowchart LR
+    S([Start]) --> CH[chat: call Gemini]
+    CH -->|tool calls| TL[tools: run them]
+    TL --> CH
+    CH -->|no tool calls| E([End])
+```
+
+### Example conversation
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant AI as AI Buddy
+    participant G as Gemini
+    participant P as Product
+    C->>AI: message "find headphones"
+    AI->>G: Prompt
+    G-->>AI: Call searchproducts
+    AI->>P: GET /api/products?q=headphones
+    P-->>AI: Results
+    AI->>G: Tool result
+    G-->>AI: Reply text
+    AI-->>C: message
+```
+
 ## Socket.IO interface
 
 Connect with an access token in `auth.token`, the `Authorization` header, or a `token` / `accessToken` cookie.

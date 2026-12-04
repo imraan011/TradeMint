@@ -4,6 +4,74 @@
 
 Razorpay payment creation and signature verification.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    C[Client] --> R[Routes]
+    R --> AU[Role check]
+    AU --> CT[Payment controller]
+    CT -->|HTTP| O[Order :3003]
+    CT --> RZ[Razorpay]
+    CT --> DB[(MongoDB)]
+    CT --> MQ[(RabbitMQ)]
+    MQ --> N[Notification]
+    MQ --> S[Seller Dashboard]
+```
+
+## Folder structure
+
+```text
+payment/
+├── .env.example
+├── jest.config.js
+├── package.json
+├── server.js
+└── src/
+    ├── __tests__/
+    ├── app.js
+    ├── broker/
+    │   └── broker.js
+    ├── config/
+    │   └── razorpay.js
+    ├── controllers/
+    │   └── payment.controller.js
+    ├── db/
+    │   └── db.js
+    ├── middlewares/
+    │   └── auth.middleware.js
+    ├── models/
+    │   └── payment.model.js
+    └── routes/
+        └── payment.route.js
+```
+
+## How it works
+
+### Create and verify
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant PA as Payment
+    participant O as Order
+    participant RZ as Razorpay
+    participant MQ as RabbitMQ
+    C->>PA: POST /api/payments/create/:orderId
+    PA->>O: GET /api/orders/:orderId
+    PA->>RZ: Create order (amount in paise)
+    PA->>PA: Save payment as pending
+    PA->>MQ: PAYMENT_INITIATED
+    PA-->>C: 201 payment
+    C->>RZ: Pay in Razorpay Checkout
+    RZ-->>C: order id, payment id, signature
+    C->>PA: POST /api/payments/verify
+    PA->>PA: Verify signature
+    PA->>PA: Mark completed
+    PA->>MQ: PAYMENT_COMPLETED
+    PA-->>C: 200 payment
+```
+
 ## API
 
 | Method | Endpoint | Auth | Description |
@@ -23,6 +91,38 @@ Razorpay payment creation and signature verification.
 | `PAYMENT_NOTIFICATION.PAYMENT_FAILED` | Notification |
 | `PAYMENT_SELLER_DASHBOARD.PAYMENT_INITIATED` | Seller Dashboard |
 | `PAYMENT_SELLER_DASHBOARD.PAYMENT_COMPLETED` | Seller Dashboard |
+
+## Data model: Payment
+
+| Field | Type | Notes |
+|---|---|---|
+| order / user | ObjectId | Required |
+| razorpay_order_id | String | Required |
+| razorpay_payment_id / signature | String | Set after verification |
+| amount | Number | In rupees (major unit) |
+| currency | String | `INR` (default) or `USD` |
+| status | String | `pending`, `completed`, `failed` |
+| createdAt / updatedAt | Date | Automatic |
+
+## Verify body
+
+```json
+{
+  "razorpay_order_id": "order_xxx",
+  "razorpay_payment_id": "pay_xxx",
+  "razorpay_signature": "<signature>"
+}
+```
+
+## Error responses
+
+| Status | When |
+|---|---|
+| 400 | Invalid signature or payment id |
+| 401 | Missing or invalid token |
+| 403 | Not the owner or an admin |
+| 404 | Payment not found or already verified |
+| 500 | Order lookup, Razorpay or server error |
 
 ## Environment variables
 
