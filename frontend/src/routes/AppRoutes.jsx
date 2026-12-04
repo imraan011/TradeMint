@@ -2,6 +2,8 @@ import { Route, Routes } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
 import { RoleRoute } from "@/routes/RoleRoute";
+import { Home } from "@/pages/Home";
+import { ProductList } from "@/pages/ProductList";
 import { Login } from "@/pages/Login";
 import { Register } from "@/pages/Register";
 
@@ -18,14 +20,8 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route
-          path="/"
-          element={<StubPage title="TradeMint Home" note="Product catalog will be added in Phase D." />}
-        />
-        <Route
-          path="/products"
-          element={<StubPage title="Products" note="Product listing & filters will be added in Phase D." />}
-        />
+        <Route path="/" element={<Home />} />
+        <Route path="/products" element={<ProductList />} />
         <Route
           path="/products/:id"
           element={<StubPage title="Product Detail" note="Product details will be added in Phase E." />}
