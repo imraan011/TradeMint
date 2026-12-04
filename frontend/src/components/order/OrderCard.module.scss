@@ -1,0 +1,54 @@
+@use "@/styles/variables" as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--text-muted);
+    box-shadow: var(--shadow);
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.orderId {
+  font-family: monospace;
+  font-size: $text-base;
+  font-weight: 700;
+}
+
+.meta {
+  display: flex;
+  gap: 16px;
+  font-size: $text-sm;
+  color: var(--text-muted);
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.totalLabel {
+  font-size: $text-sm;
+  color: var(--text-muted);
+}
+
+.total {
+  font-size: $text-base;
+}
