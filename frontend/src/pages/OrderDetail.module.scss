@@ -1,0 +1,150 @@
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
+
+.center {
+  @include flex-center;
+  min-height: 45vh;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 920px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: $text-sm;
+  color: var(--text-muted);
+  width: fit-content;
+
+  &:hover {
+    color: var(--text);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: $text-2xl;
+  font-weight: 700;
+  font-family: monospace;
+}
+
+.date {
+  font-size: $text-sm;
+  color: var(--text-muted);
+}
+
+.card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg);
+}
+
+.sectionTitle {
+  font-size: $text-base;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $text-sm;
+
+  th,
+  td {
+    padding: 10px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+}
+
+.productLink {
+  color: var(--accent);
+  font-weight: 500;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+
+  @include md {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.addrBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: $text-sm;
+  color: var(--text-muted);
+}
+
+.bold {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.muted {
+  font-size: $text-sm;
+  color: var(--text-muted);
+}
+
+.summaryRows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: $text-sm;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.totalRow {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-weight: 700;
+  font-size: $text-base;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
