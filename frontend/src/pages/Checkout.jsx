@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { CART_QUERY_KEY, useCart } from "@/hooks/useCart";
+import { usePayment } from "@/hooks/usePayment";
 import { getErrorMessage } from "@/lib/api";
 import * as orderService from "@/services/orderService";
 import { Button } from "@/components/ui/Button";
@@ -13,18 +15,17 @@ import { CartSummary } from "@/components/cart/CartSummary";
 import styles from "./Checkout.module.scss";
 
 export function Checkout() {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const { pay, paying } = usePayment();
   const { items, totalAmount, isLoading } = useCart();
   const [selectedAddress, setSelectedAddress] = useState(null);
 
   const createOrderMutation = useMutation({
     mutationFn: (shippingAddress) => orderService.createOrder({ shippingAddress }),
-    onSuccess: (order) => {
+    onSuccess: async (order) => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
-      toast.success("Order created! Payment will launch in Phase I.");
-      const orderId = order?._id ?? order?.id;
-      navigate(orderId ? `/orders/${orderId}` : "/orders", { replace: true });
+      await pay(order, user);
     },
     onError: (err) => {
       toast.error(getErrorMessage(err));
@@ -45,8 +46,10 @@ export function Checkout() {
     return <Navigate to="/cart" replace />;
   }
 
+  const isBusy = createOrderMutation.isPending || paying;
+
   const handlePlaceOrder = () => {
-    if (!selectedAddress || createOrderMutation.isPending) return;
+    if (!selectedAddress || isBusy) return;
 
     const { street, city, state, pincode, country, phone } = selectedAddress;
     createOrderMutation.mutate({ street, city, state, pincode, country, phone });
@@ -85,8 +88,8 @@ export function Checkout() {
             actions={
               <Button
                 size="lg"
-                disabled={!selectedAddress || createOrderMutation.isPending}
-                loading={createOrderMutation.isPending}
+                disabled={!selectedAddress || isBusy}
+                loading={isBusy}
                 onClick={handlePlaceOrder}
               >
                 Place order &amp; pay
