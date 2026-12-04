@@ -1,0 +1,110 @@
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: $text-sm;
+  color: var(--text-muted);
+  width: fit-content;
+
+  &:hover {
+    color: var(--text);
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: start;
+
+  @include md {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.category {
+  font-size: $text-xs;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.title {
+  font-size: $text-2xl;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.price {
+  font-size: 1.75rem;
+}
+
+.seller {
+  font-size: $text-sm;
+  color: var(--text-muted);
+}
+
+.description {
+  font-size: $text-base;
+  color: var(--text);
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+.purchaseBox {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qtyRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.qtyLabel {
+  font-size: $text-sm;
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  @include md {
+    flex-direction: row;
+  }
+}
+
+.actionBtn {
+  flex: 1;
+}
