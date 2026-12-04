@@ -1,0 +1,32 @@
+@use "@/styles/variables" as *;
+
+.card {
+  padding: 18px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+}
+
+.label {
+  font-size: $text-sm;
+  font-weight: 500;
+}
+
+.icon {
+  color: var(--accent);
+}
+
+.value {
+  font-size: $text-2xl;
+  font-weight: 700;
+}
