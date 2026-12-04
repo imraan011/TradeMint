@@ -1,0 +1,52 @@
+@use "@/styles/variables" as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.street {
+  font-size: $text-base;
+  font-weight: 600;
+}
+
+.line {
+  font-size: $text-sm;
+  color: var(--text-muted);
+}
+
+.phone {
+  font-size: $text-sm;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+.actions {
+  margin-top: 8px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modalText {
+  font-size: $text-sm;
+  color: var(--text-muted);
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
