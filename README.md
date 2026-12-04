@@ -134,7 +134,7 @@ The React + Vite frontend (`frontend/`) is in progress: UI components and API cl
 **Prerequisites:** Node.js (a current LTS), MongoDB, RabbitMQ, Redis, and keys for Razorpay, ImageKit, Gmail OAuth2 and Gemini.
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/imraan011/TradeMint
 cd TradeMint
 ```
 
@@ -143,7 +143,7 @@ Each service is independent. Create its `.env` (variables are listed in that ser
 ```bash
 cd <service>
 npm install
-npm run dev      # for auth use: node server.js
+npm run dev       
 ```
 
 ## Typical buyer flow
