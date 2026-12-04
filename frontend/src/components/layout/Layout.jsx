@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { useCart } from "@/hooks/useCart";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { ChatWidget } from "@/components/chat/ChatWidget";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import styles from "./Layout.module.scss";
@@ -21,6 +22,7 @@ export function Layout() {
       <Footer />
 
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      <ChatWidget />
     </div>
   );
 }

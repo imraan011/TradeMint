@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
+import { SellerLayout } from "@/components/layout/SellerLayout";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
 import { RoleRoute } from "@/routes/RoleRoute";
 import { Home } from "@/pages/Home";
@@ -13,6 +14,11 @@ import { OrderDetail } from "@/pages/OrderDetail";
 import { Profile } from "@/pages/Profile";
 import { Login } from "@/pages/Login";
 import { Register } from "@/pages/Register";
+import { Dashboard } from "@/pages/seller/Dashboard";
+import { SellerOrders } from "@/pages/seller/SellerOrders";
+import { SellerProducts } from "@/pages/seller/SellerProducts";
+import { ProductCreate } from "@/pages/seller/ProductCreate";
+import { ProductEdit } from "@/pages/seller/ProductEdit";
 
 function StubPage({ title, note }) {
   return (
@@ -40,35 +46,24 @@ export function AppRoutes() {
           <Route path="/orders" element={<Orders />} />
           <Route path="/orders/:id" element={<OrderDetail />} />
           <Route path="/profile" element={<Profile />} />
-
-          <Route element={<RoleRoute allow={["SELLER"]} />}>
-            <Route
-              path="/seller"
-              element={<StubPage title="Seller Dashboard" note="Seller metrics will be added in Phase L." />}
-            />
-            <Route
-              path="/seller/orders"
-              element={<StubPage title="Seller Orders" note="Seller orders will be added in Phase L." />}
-            />
-            <Route
-              path="/seller/products"
-              element={<StubPage title="Seller Products" note="Seller inventory will be added in Phase L." />}
-            />
-            <Route
-              path="/seller/products/new"
-              element={<StubPage title="New Product" note="Product creation will be added in Phase L." />}
-            />
-            <Route
-              path="/seller/products/:id/edit"
-              element={<StubPage title="Edit Product" note="Product editing will be added in Phase L." />}
-            />
-          </Route>
         </Route>
 
         <Route
           path="*"
           element={<StubPage title="404 — Page not found" note="The page you requested does not exist." />}
         />
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<RoleRoute allow={["SELLER"]} />}>
+          <Route element={<SellerLayout />}>
+            <Route path="/seller" element={<Dashboard />} />
+            <Route path="/seller/orders" element={<SellerOrders />} />
+            <Route path="/seller/products" element={<SellerProducts />} />
+            <Route path="/seller/products/new" element={<ProductCreate />} />
+            <Route path="/seller/products/:id/edit" element={<ProductEdit />} />
+          </Route>
+        </Route>
       </Route>
     </Routes>
   );
