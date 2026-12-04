@@ -1,0 +1,59 @@
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
+
+.center {
+  @include flex-center;
+  min-height: 45vh;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  font-size: $text-2xl;
+  font-weight: 700;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+
+  @include md {
+    grid-template-columns: 1fr 340px;
+  }
+}
+
+.items {
+  border-top: 1px solid var(--border);
+}
+
+.sidebar {
+  @include md {
+    position: sticky;
+    top: 84px;
+  }
+}
+
+.modalText {
+  font-size: $text-sm;
+  color: var(--text-muted);
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
