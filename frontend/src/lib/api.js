@@ -76,4 +76,7 @@ api.interceptors.response.use(
 );
 
 export const getErrorMessage = (err) =>
-  err.response?.data?.message || err.message || "Something went wrong";
+  err.response?.data?.error?.message ||
+  err.response?.data?.message ||
+  err.message ||
+  "Something went wrong";
