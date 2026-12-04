@@ -52,14 +52,14 @@ flowchart LR
 
 | Service | Port | Responsibility | Status | Docs |
 |---|---|---|---|---|
-| Auth | 3000 | Accounts, tokens, addresses | Implemented | [README](./auth/README.md) |
-| Product | 3001 | Catalogue and images | Implemented | [README](./product/README.md) |
-| Cart | 3002 | Shopping cart | Implemented | [README](./cart/README.md) |
-| Order | 3003 | Checkout and orders | Implemented | [README](./order/README.md) |
-| Payment | 3004 | Razorpay payments | Implemented | [README](./payment/README.md) |
-| AI Buddy | 3005 | Chat assistant | In progress | [README](./ai-buddy/README.md) |
-| Notification | 3006 | Emails | Implemented | [README](./notification/README.md) |
-| Seller Dashboard | 3007 | Seller views | In progress | [README](./seller-dashboard/README.md) |
+| Auth | 3000 | Accounts, tokens, addresses | Implemented | [README](./DOCS/auth-README.md) |
+| Product | 3001 | Catalogue and images | Implemented | [README](./DOCS/product-README.md) |
+| Cart | 3002 | Shopping cart | Implemented | [README](./DOCS/cart-README.md) |
+| Order | 3003 | Checkout and orders | Implemented | [README](./DOCS/order-README.md) |
+| Payment | 3004 | Razorpay payments | Implemented | [README](./DOCS/payment-README.md) |
+| AI Buddy | 3005 | Chat assistant | In progress | [README](./DOCS/ai-buddy-README.md) |
+| Notification | 3006 | Emails | Implemented | [README](./DOCS/notification-README.md) |
+| Seller Dashboard | 3007 | Seller views | In progress | [README](./DOCS/seller-dashboard-README.md) |
 
 The React + Vite frontend (`frontend/`) is in progress: UI components and API client are set up, routing and pages are pending.
 
