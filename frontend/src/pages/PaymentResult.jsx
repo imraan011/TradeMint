@@ -23,6 +23,12 @@ export function PaymentResult() {
   });
 
   useEffect(() => {
+    document.title = isSuccess
+      ? "Payment Successful — TradeMint"
+      : "Payment Failed — TradeMint";
+  }, [isSuccess]);
+
+  useEffect(() => {
     if (isSuccess) {
       queryClient.invalidateQueries({ queryKey: CART_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ["orders"] });

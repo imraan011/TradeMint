@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MapPin, Plus } from "lucide-react";
 import toast from "react-hot-toast";
 import clsx from "clsx";
@@ -16,6 +16,9 @@ import { AddressForm } from "@/components/address/AddressForm";
 import styles from "./Profile.module.scss";
 
 export function Profile() {
+  useEffect(() => {
+    document.title = "My Account — TradeMint";
+  }, []);
   const { user, role } = useAuth();
   const [tab, setTab] = useState("profile");
   const [username, setUsername] = useState(user?.username ?? "");

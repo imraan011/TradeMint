@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useProducts } from "@/hooks/useProducts";
@@ -14,6 +15,10 @@ const QUICK_TILES = [
 ];
 
 export function Home() {
+  useEffect(() => {
+    document.title = "TradeMint — Online Marketplace";
+  }, []);
+
   const { data: products = [], isLoading, isError, error, refetch } = useProducts({
     limit: 8,
   });

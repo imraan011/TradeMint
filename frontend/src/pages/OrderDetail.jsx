@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
@@ -18,6 +18,10 @@ import styles from "./OrderDetail.module.scss";
 
 export function OrderDetail() {
   const { id } = useParams();
+
+  useEffect(() => {
+    document.title = id ? `Order #${id.slice(-8)} — TradeMint` : "Order Detail — TradeMint";
+  }, [id]);
   const { user } = useAuth();
   const { pay, paying } = usePayment();
   const { data: order, isLoading, isError, error, refetch } = useOrder(id);

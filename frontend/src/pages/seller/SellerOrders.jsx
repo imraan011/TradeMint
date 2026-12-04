@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ShoppingBag } from "lucide-react";
 import { useSellerOrders } from "@/hooks/useSellerDashboard";
 import { getErrorMessage } from "@/lib/api";
@@ -14,6 +14,9 @@ import styles from "./SellerPages.module.scss";
 const PAGE_SIZE = 10;
 
 export function SellerOrders() {
+  useEffect(() => {
+    document.title = "Seller Orders — TradeMint";
+  }, []);
   const [page, setPage] = useState(1);
   const { data: orders = [], isLoading, isError, error, refetch } = useSellerOrders();
 

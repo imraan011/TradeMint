@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useCreateProduct } from "@/hooks/useSellerDashboard";
@@ -5,6 +6,9 @@ import { ProductForm } from "@/components/seller/ProductForm";
 import styles from "./SellerPages.module.scss";
 
 export function ProductCreate() {
+  useEffect(() => {
+    document.title = "New Product — TradeMint";
+  }, []);
   const navigate = useNavigate();
   const createMutation = useCreateProduct();
 

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { AlertTriangle, IndianRupee, PackageCheck, ShoppingBag } from "lucide-react";
 import { useSellerMetrics, useSellerProducts } from "@/hooks/useSellerDashboard";
 import { getErrorMessage } from "@/lib/api";
@@ -10,6 +11,9 @@ import { TopProductsList } from "@/components/seller/TopProductsList";
 import styles from "./SellerPages.module.scss";
 
 export function Dashboard() {
+  useEffect(() => {
+    document.title = "Seller Dashboard — TradeMint";
+  }, []);
   const { data: metrics, isLoading, isError, error, refetch } = useSellerMetrics();
   const { data: productData } = useSellerProducts();
 

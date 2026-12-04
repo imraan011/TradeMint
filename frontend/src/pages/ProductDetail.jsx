@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ShoppingBag, ShoppingCart } from "lucide-react";
 import { useProduct } from "@/hooks/useProduct";
@@ -23,6 +23,10 @@ export function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
 
   const { data: product, isLoading, isError, error, refetch } = useProduct(id);
+
+  useEffect(() => {
+    document.title = product?.title ? `${product.title} — TradeMint` : "Product — TradeMint";
+  }, [product?.title]);
 
   if (isLoading) {
     return (

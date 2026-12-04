@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Package } from "lucide-react";
 import { useOrders } from "@/hooks/useOrders";
@@ -6,11 +6,15 @@ import { getErrorMessage } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
-import { Spinner } from "@/components/ui/Spinner";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { OrderCard } from "@/components/order/OrderCard";
 import styles from "./Orders.module.scss";
 
 export function Orders() {
+  useEffect(() => {
+    document.title = "My Orders — TradeMint";
+  }, []);
+
   const [page, setPage] = useState(1);
   const { data, isLoading, isError, error, refetch } = useOrders(page, 10);
   const orders = data?.orders ?? [];
@@ -18,8 +22,13 @@ export function Orders() {
 
   if (isLoading) {
     return (
-      <div className={styles.center}>
-        <Spinner size="lg" />
+      <div className={styles.page}>
+        <h1 className={styles.title}>My Orders</h1>
+        <div className={styles.list}>
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <Skeleton key={idx} height={110} />
+          ))}
+        </div>
       </div>
     );
   }

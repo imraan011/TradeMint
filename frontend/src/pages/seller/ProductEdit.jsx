@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useProduct } from "@/hooks/useProduct";
@@ -10,6 +11,9 @@ import { ProductForm } from "@/components/seller/ProductForm";
 import styles from "./SellerPages.module.scss";
 
 export function ProductEdit() {
+  useEffect(() => {
+    document.title = "Edit Product — TradeMint";
+  }, []);
   const { id } = useParams();
   const navigate = useNavigate();
   const { data: product, isLoading, isError, error, refetch } = useProduct(id);

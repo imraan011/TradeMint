@@ -36,7 +36,12 @@ export function ImageGallery({ images = [], title = "Product" }) {
                 aria-label={`View image ${idx + 1}`}
                 aria-pressed={idx === safeIndex}
               >
-                <img src={thumbSrc} alt={`${title} thumbnail ${idx + 1}`} className={styles.thumbImg} />
+                <img
+                  src={thumbSrc}
+                  alt={`${title} thumbnail ${idx + 1}`}
+                  className={styles.thumbImg}
+                  loading="lazy"
+                />
               </button>
             );
           })}

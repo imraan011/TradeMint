@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -10,6 +10,9 @@ import { Button } from "@/components/ui/Button";
 import styles from "./Auth.module.scss";
 
 export function Register() {
+  useEffect(() => {
+    document.title = "Create account — TradeMint";
+  }, []);
   const { register: registerUser } = useAuth();
   const navigate = useNavigate();
   const [role, setRole] = useState("USER");

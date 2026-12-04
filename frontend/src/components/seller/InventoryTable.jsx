@@ -39,7 +39,12 @@ export function InventoryTable({ products = [], onDelete, deleting = false }) {
                   <td>
                     <div className={styles.productCell}>
                       {imgSrc ? (
-                        <img src={imgSrc} alt={product.title} className={styles.thumb} />
+                        <img
+                          src={imgSrc}
+                          alt={product.title}
+                          className={styles.thumb}
+                          loading="lazy"
+                        />
                       ) : (
                         <span className={styles.placeholder}>
                           <ImageOff size={16} />

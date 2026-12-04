@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ShoppingBag } from "lucide-react";
 import { useCart, useClearCart } from "@/hooks/useCart";
@@ -12,6 +12,9 @@ import { CartSummary } from "@/components/cart/CartSummary";
 import styles from "./Cart.module.scss";
 
 export function Cart() {
+  useEffect(() => {
+    document.title = "Shopping Cart — TradeMint";
+  }, []);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const { items, totalAmount, isLoading, isError, error, refetch } = useCart();
   const clearMutation = useClearCart();

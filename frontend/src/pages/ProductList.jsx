@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, SlidersHorizontal } from "lucide-react";
 import { useProducts } from "@/hooks/useProducts";
@@ -16,6 +16,10 @@ export function ProductList() {
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const q = searchParams.get("q") ?? "";
+
+  useEffect(() => {
+    document.title = q ? `${q} — TradeMint` : "Products — TradeMint";
+  }, [q]);
   const minprice = searchParams.get("minprice") ?? "";
   const maxprice = searchParams.get("maxprice") ?? "";
   const page = Math.max(1, Number(searchParams.get("page")) || 1);

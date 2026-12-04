@@ -48,7 +48,7 @@ export function CartItem({ item, onNavigate }) {
     <div className={clsx(styles.row, isPending && styles.pending)}>
       <Link to={`/products/${productId}`} className={styles.thumb} onClick={onNavigate}>
         {imgSrc ? (
-          <img src={imgSrc} alt={title} className={styles.img} />
+          <img src={imgSrc} alt={title} className={styles.img} loading="lazy" />
         ) : (
           <ImageOff size={20} className={styles.placeholder} />
         )}

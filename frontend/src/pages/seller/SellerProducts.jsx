@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Package, Plus } from "lucide-react";
 import { useDeleteProduct, useSellerProducts } from "@/hooks/useSellerDashboard";
@@ -10,6 +11,9 @@ import { InventoryTable } from "@/components/seller/InventoryTable";
 import styles from "./SellerPages.module.scss";
 
 export function SellerProducts() {
+  useEffect(() => {
+    document.title = "Seller Products — TradeMint";
+  }, []);
   const { data, isLoading, isError, error, refetch } = useSellerProducts();
   const deleteMutation = useDeleteProduct();
 

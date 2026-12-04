@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/Button";
 import styles from "./Auth.module.scss";
 
 export function Login() {
+  useEffect(() => {
+    document.title = "Sign in — TradeMint";
+  }, []);
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

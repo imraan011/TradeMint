@@ -1,8 +1,10 @@
-import { Route, Routes } from "react-router-dom";
+import { Link, Route, Routes } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { SellerLayout } from "@/components/layout/SellerLayout";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
 import { RoleRoute } from "@/routes/RoleRoute";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Home } from "@/pages/Home";
 import { ProductList } from "@/pages/ProductList";
 import { ProductDetail } from "@/pages/ProductDetail";
@@ -20,12 +22,17 @@ import { SellerProducts } from "@/pages/seller/SellerProducts";
 import { ProductCreate } from "@/pages/seller/ProductCreate";
 import { ProductEdit } from "@/pages/seller/ProductEdit";
 
-function StubPage({ title, note }) {
+function NotFoundPage() {
   return (
-    <div style={{ padding: "24px 0" }}>
-      <h1>{title}</h1>
-      <p style={{ color: "var(--text-muted)", marginTop: 8 }}>{note}</p>
-    </div>
+    <EmptyState
+      title="404 — Page not found"
+      text="The page you requested does not exist."
+      action={
+        <Button as={Link} to="/">
+          Go Home
+        </Button>
+      }
+    />
   );
 }
 
@@ -48,10 +55,7 @@ export function AppRoutes() {
           <Route path="/profile" element={<Profile />} />
         </Route>
 
-        <Route
-          path="*"
-          element={<StubPage title="404 — Page not found" note="The page you requested does not exist." />}
-        />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
 
       <Route element={<ProtectedRoute />}>

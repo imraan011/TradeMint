@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -15,6 +15,9 @@ import { CartSummary } from "@/components/cart/CartSummary";
 import styles from "./Checkout.module.scss";
 
 export function Checkout() {
+  useEffect(() => {
+    document.title = "Checkout — TradeMint";
+  }, []);
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { pay, paying } = usePayment();
