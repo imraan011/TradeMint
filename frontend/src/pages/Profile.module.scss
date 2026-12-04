@@ -1,0 +1,93 @@
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 820px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.title {
+  font-size: $text-2xl;
+  font-weight: 700;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  padding: 10px 16px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-size: $text-sm;
+  font-weight: 600;
+  color: var(--text-muted);
+
+  &:hover {
+    color: var(--text);
+  }
+}
+
+.tabActive {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.profileCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 440px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg);
+}
+
+.saveRow {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.addressesSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.addrHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.subTitle {
+  font-size: $text-lg;
+  font-weight: 600;
+}
+
+.center {
+  @include flex-center;
+  min-height: 200px;
+}
+
+.addrGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+
+  @include md {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

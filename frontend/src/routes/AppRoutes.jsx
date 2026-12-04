@@ -6,6 +6,8 @@ import { Home } from "@/pages/Home";
 import { ProductList } from "@/pages/ProductList";
 import { ProductDetail } from "@/pages/ProductDetail";
 import { Cart } from "@/pages/Cart";
+import { Checkout } from "@/pages/Checkout";
+import { Profile } from "@/pages/Profile";
 import { Login } from "@/pages/Login";
 import { Register } from "@/pages/Register";
 
@@ -30,10 +32,7 @@ export function AppRoutes() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/cart" element={<Cart />} />
-          <Route
-            path="/checkout"
-            element={<StubPage title="Checkout" note="Checkout flow will be added in Phase H." />}
-          />
+          <Route path="/checkout" element={<Checkout />} />
           <Route
             path="/payment/result"
             element={<StubPage title="Payment Result" note="Payment verification will be added in Phase I." />}
@@ -46,10 +45,7 @@ export function AppRoutes() {
             path="/orders/:id"
             element={<StubPage title="Order Detail" note="Order details will be added in Phase J." />}
           />
-          <Route
-            path="/profile"
-            element={<StubPage title="Profile & Addresses" note="Profile management will be added in Phase G." />}
-          />
+          <Route path="/profile" element={<Profile />} />
 
           <Route element={<RoleRoute allow={["SELLER"]} />}>
             <Route
