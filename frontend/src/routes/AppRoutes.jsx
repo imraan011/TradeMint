@@ -7,6 +7,7 @@ import { ProductList } from "@/pages/ProductList";
 import { ProductDetail } from "@/pages/ProductDetail";
 import { Cart } from "@/pages/Cart";
 import { Checkout } from "@/pages/Checkout";
+import { PaymentResult } from "@/pages/PaymentResult";
 import { Profile } from "@/pages/Profile";
 import { Login } from "@/pages/Login";
 import { Register } from "@/pages/Register";
@@ -33,10 +34,7 @@ export function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
-          <Route
-            path="/payment/result"
-            element={<StubPage title="Payment Result" note="Payment verification will be added in Phase I." />}
-          />
+          <Route path="/payment/result" element={<PaymentResult />} />
           <Route
             path="/orders"
             element={<StubPage title="My Orders" note="Order history will be added in Phase J." />}
