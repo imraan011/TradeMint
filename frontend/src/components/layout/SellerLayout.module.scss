@@ -1,0 +1,165 @@
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+  background-color: var(--surface);
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  width: 240px;
+  background-color: var(--bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  transform: translateX(-100%);
+  transition: transform 0.2s ease;
+
+  @include md {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    transform: translateX(0);
+  }
+}
+
+.sidebarOpen {
+  transform: translateX(0);
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-size: $text-lg;
+  font-weight: 800;
+}
+
+.closeBtn {
+  @include flex-center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+
+  @include md {
+    display: none;
+  }
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+  flex: 1;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  font-size: $text-sm;
+  font-weight: 500;
+  color: var(--text-muted);
+
+  &:hover {
+    background-color: var(--surface);
+    color: var(--text);
+  }
+}
+
+.navActive {
+  background-color: var(--primary);
+  color: var(--primary-contrast);
+
+  &:hover {
+    background-color: var(--primary);
+    color: var(--primary-contrast);
+  }
+}
+
+.sidebarFooter {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.storeLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: $text-sm;
+  color: var(--accent);
+  padding: 8px 4px;
+}
+
+.mainWrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background-color: var(--bg);
+  border-bottom: 1px solid var(--border);
+
+  @include md {
+    justify-content: flex-end;
+  }
+}
+
+.menuBtn {
+  @include flex-center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+
+  @include md {
+    display: none;
+  }
+}
+
+.userRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.username {
+  font-size: $text-sm;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.content {
+  padding: 20px 16px;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+
+  @include md {
+    padding: 28px 24px;
+  }
+}
