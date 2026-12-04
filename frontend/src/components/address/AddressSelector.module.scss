@@ -1,0 +1,86 @@
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
+
+.center {
+  @include flex-center;
+  padding: 24px;
+}
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.heading {
+  font-size: $text-lg;
+  font-weight: 600;
+}
+
+.empty {
+  font-size: $text-sm;
+  color: var(--text-muted);
+  padding: 16px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    background-color: var(--surface);
+  }
+}
+
+.optionSelected {
+  border-color: var(--primary);
+  background-color: var(--surface);
+}
+
+.radio {
+  margin-top: 3px;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.street {
+  font-size: $text-sm;
+  font-weight: 600;
+}
+
+.meta {
+  font-size: $text-xs;
+  color: var(--text-muted);
+}
