@@ -1,0 +1,63 @@
+@use "@/styles/variables" as *;
+@use "@/styles/mixins" as *;
+
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.main {
+  aspect-ratio: 1 / 1;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: $radius-lg;
+  overflow: hidden;
+}
+
+.mainImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placeholder {
+  @include flex-center;
+  aspect-ratio: 1 / 1;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: $radius-lg;
+  color: var(--text-muted);
+}
+
+.thumbs {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.thumbBtn {
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background-color: var(--surface);
+  flex-shrink: 0;
+
+  &:hover {
+    border-color: var(--text-muted);
+  }
+}
+
+.thumbActive {
+  border-color: var(--primary);
+}
+
+.thumbImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
