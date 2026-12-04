@@ -1,0 +1,17 @@
+@use "@/styles/mixins" as *;
+
+.center {
+  @include flex-center;
+  min-height: 220px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
