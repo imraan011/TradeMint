@@ -1,9 +1,10 @@
 import { OrderModel } from "../models/order.model.js";
+import { PaymentModel } from "../models/payment.model.js";
 import { ProductModel } from "../models/product.model.js";
 
 /**
- * Scope seller metrics strictly to orders containing the authenticated seller's products.
- * Prevents cross-tenant data leakage when `req.user.id` is used instead of undefined `_id`.
+ * Scope seller metrics strictly to completed-payment orders containing the seller's products.
+ * Prevents cross-tenant data leakage and excludes unpaid/pending orders from revenue.
  */
 export async function getMetrics(req, res) {
     try {
@@ -26,8 +27,17 @@ export async function getMetrics(req, res) {
             status: { $nin: ["canceled", "CANCELED"] },
         });
 
+        const orderIds = orders.map((o) => o._id);
+        const completedPayments = await PaymentModel.find({
+            order: { $in: orderIds },
+            status: "completed",
+        }).select("order");
+        const paidOrderIds = new Set(completedPayments.map((p) => p.order.toString()));
+
+        const paidOrders = orders.filter((o) => paidOrderIds.has(o._id.toString()));
+
         let totalRevenue = 0;
-        for (const order of orders) {
+        for (const order of paidOrders) {
             for (const item of order.items ?? []) {
                 if (productIdSet.has(item.productId.toString())) {
                     totalRevenue += (item.price?.amount ?? 0) * (item.quantity ?? 0);
@@ -38,7 +48,7 @@ export async function getMetrics(req, res) {
         const topProducts = sellerProducts.slice(0, 5);
 
         return res.json({
-            totalSales: orders.length,
+            totalSales: paidOrders.length,
             totalRevenue,
             topProducts,
         });
@@ -62,7 +72,17 @@ export async function getOrders(req, res) {
             "items.productId": { $in: productIds },
         }).sort({ createdAt: -1 });
 
-        return res.json(orders);
+        // Mixed orders mein sirf is seller ke items bhejo, whole-order totals hide karo
+        const ids = new Set(productIds.map(String));
+        return res.json(
+            orders.map((order) => {
+                const { totalAmount, tax, shippingCharges, ...rest } = order.toObject();
+                void totalAmount;
+                void tax;
+                void shippingCharges;
+                return { ...rest, items: rest.items.filter((i) => ids.has(String(i.productId))) };
+            }),
+        );
     } catch (error) {
         console.error("Error fetching seller orders:", error);
         return res.status(500).json({ error: "Internal server error" });

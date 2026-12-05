@@ -73,6 +73,12 @@ export function SellerOrders() {
               const buyerName =
                 order.buyer?.name || order.buyer?.email || order.user || "Customer";
               const itemCount = (order.items ?? order.products ?? []).length;
+              const sellerAmount =
+                order.totalAmount ??
+                (order.items ?? []).reduce(
+                  (sum, item) => sum + (item.price?.amount ?? 0) * (item.quantity ?? 0),
+                  0,
+                );
 
               return (
                 <tr key={id}>
@@ -81,7 +87,7 @@ export function SellerOrders() {
                   <td>{buyerName}</td>
                   <td>{itemCount}</td>
                   <td>
-                    <PriceTag amount={order.totalAmount ?? 0} />
+                    <PriceTag amount={sellerAmount} />
                   </td>
                   <td>
                     <OrderStatusBadge status={order.status} />
