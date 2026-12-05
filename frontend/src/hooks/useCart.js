@@ -7,12 +7,12 @@ import * as cartService from "@/services/cartService";
 export const CART_QUERY_KEY = ["cart"];
 
 export function useCart() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   const query = useQuery({
     queryKey: CART_QUERY_KEY,
     queryFn: cartService.getCart,
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && user?.roles === "USER",
   });
 
   const items = query.data?.items ?? [];

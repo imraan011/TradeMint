@@ -1,54 +1,83 @@
 import { OrderModel } from "../models/order.model.js";
 import { ProductModel } from "../models/product.model.js";
-import { PaymentModel } from "../models/payment.model.js";
 
+/**
+ * Scope seller metrics strictly to orders containing the authenticated seller's products.
+ * Prevents cross-tenant data leakage when `req.user.id` is used instead of undefined `_id`.
+ */
 export async function getMetrics(req, res) {
     try {
-        const seller = req.user;
+        const sellerId = req.user.id || req.user._id;
+        const sellerProducts = await ProductModel.find({ seller: sellerId });
 
-        // Fetch metrics for the seller GET /seller/dashboard/metrics → Sales, revenue, top products.
-        const totalSales = await OrderModel.countDocuments({ seller: seller._id });
-        const totalRevenue = await PaymentModel.aggregate([
-            { $match: { seller: seller._id } },
-            { $group: { _id: null, total: { $sum: "$amount" } } },
-        ]);
-        const topProducts = await ProductModel.find({ seller: seller._id }).sort({ salesCount: -1 }).limit(5);
+        if (sellerProducts.length === 0) {
+            return res.json({
+                totalSales: 0,
+                totalRevenue: 0,
+                topProducts: [],
+            });
+        }
 
-        res.json({
-            totalSales,
-            totalRevenue: totalRevenue[0] ? totalRevenue[0].total : 0,
+        const productIdSet = new Set(sellerProducts.map((p) => p._id.toString()));
+        const productIds = sellerProducts.map((p) => p._id);
+
+        const orders = await OrderModel.find({
+            "items.productId": { $in: productIds },
+            status: { $nin: ["canceled", "CANCELED"] },
+        });
+
+        let totalRevenue = 0;
+        for (const order of orders) {
+            for (const item of order.items ?? []) {
+                if (productIdSet.has(item.productId.toString())) {
+                    totalRevenue += (item.price?.amount ?? 0) * (item.quantity ?? 0);
+                }
+            }
+        }
+
+        const topProducts = sellerProducts.slice(0, 5);
+
+        return res.json({
+            totalSales: orders.length,
+            totalRevenue,
             topProducts,
         });
     } catch (error) {
         console.error("Error fetching seller metrics:", error);
-        res.status(500).json({ error: "Internal server error" });
+        return res.status(500).json({ error: "Internal server error" });
     }
 }
 
 export async function getOrders(req, res) {
     try {
-        const seller = req.user;
+        const sellerId = req.user.id || req.user._id;
+        const sellerProducts = await ProductModel.find({ seller: sellerId }).select("_id");
 
-        const orders = await OrderModel.find({ seller: seller._id })
-            .populate("buyer", "name email")
-            .populate("products.product", "name price");
-        res.json(orders);
+        if (sellerProducts.length === 0) {
+            return res.json([]);
+        }
+
+        const productIds = sellerProducts.map((p) => p._id);
+        const orders = await OrderModel.find({
+            "items.productId": { $in: productIds },
+        }).sort({ createdAt: -1 });
+
+        return res.json(orders);
     } catch (error) {
         console.error("Error fetching seller orders:", error);
-        res.status(500).json({ error: "Internal server error" });
+        return res.status(500).json({ error: "Internal server error" });
     }
 }
 
 export async function getProducts(req, res) {
     try {
-        //Seller’s product inventory & low stock alerts.
-        const seller = req.user;
-        const products = await ProductModel.find({ seller: seller._id });
+        const sellerId = req.user.id || req.user._id;
+        const products = await ProductModel.find({ seller: sellerId });
 
-        const lowStockProducts = products.filter(product => product.stock < 10);
-        res.json({ products, lowStockProducts });
+        const lowStockProducts = products.filter((product) => product.stock < 10);
+        return res.json({ products, lowStockProducts });
     } catch (error) {
         console.error("Error fetching seller products:", error);
-        res.status(500).json({ error: "Internal server error" });
+        return res.status(500).json({ error: "Internal server error" });
     }
-}   
+}

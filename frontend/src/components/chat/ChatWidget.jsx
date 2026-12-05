@@ -147,6 +147,7 @@ export function ChatWidget() {
           <form className={styles.form} onSubmit={handleSend}>
             <input
               type="text"
+              name="message"
               className={styles.input}
               value={input}
               onChange={(e) => setInput(e.target.value)}

@@ -29,6 +29,7 @@ export function SearchBar({ className }) {
       <Search size={16} className={styles.icon} aria-hidden="true" />
       <input
         type="search"
+        name="q"
         className={styles.input}
         value={text}
         onChange={(e) => setText(e.target.value)}
