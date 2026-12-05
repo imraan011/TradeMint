@@ -1,0 +1,93 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "auth (3000)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/auth" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "reveal": "always" }
+    },
+    {
+      "label": "product (3001)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/product" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "reveal": "always" }
+    },
+    {
+      "label": "cart (3002)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/cart" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "reveal": "always" }
+    },
+    {
+      "label": "order (3003)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/order" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "reveal": "always" }
+    },
+    {
+      "label": "payment (3004)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/payment" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "reveal": "always" }
+    },
+    {
+      "label": "ai-buddy (3005)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/ai-buddy" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "reveal": "always" }
+    },
+    {
+      "label": "notification (3006)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/notification" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "reveal": "always" }
+    },
+    {
+      "label": "seller-dashboard (3007)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/seller-dashboard" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "reveal": "always" }
+    },
+    {
+      "label": "frontend (5173)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "reveal": "always" }
+    },
+    {
+      "label": "Start All Services",
+      "dependsOn": [
+        "auth (3000)",
+        "product (3001)",
+        "cart (3002)",
+        "order (3003)",
+        "payment (3004)",
+        "ai-buddy (3005)",
+        "notification (3006)",
+        "seller-dashboard (3007)",
+        "frontend (5173)"
+      ],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    }
+  ]
+}
