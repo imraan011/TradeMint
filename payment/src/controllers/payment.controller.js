@@ -104,6 +104,23 @@ export const verifyPaymentController = async (req, res) => {
 
         await publishToQueue("PAYMENT_SELLER_DASHBOARD.PAYMENT_COMPLETED", payment);
 
+        // Order ke items fetch karke product service ko stock decrement event bhejo
+        try {
+            const token = req.cookies?.token || req.headers.authorization?.split(" ")[1];
+            const orderRes = await axios.get(`http://localhost:3003/api/orders/${payment.order}`, {
+                headers: token ? { Authorization: `Bearer ${token}` } : {},
+            });
+            const items = orderRes.data?.order?.items ?? orderRes.data?.data?.order?.items ?? [];
+            if (items.length > 0) {
+                await publishToQueue("PAYMENT_PRODUCT.PAYMENT_COMPLETED", {
+                    orderId: payment.order,
+                    items,
+                });
+            }
+        } catch (stockErr) {
+            console.warn("Could not publish stock decrement event:", stockErr.message);
+        }
+
         return res.status(200).json({
             success: true,
             message: "Payment verified successfully",
