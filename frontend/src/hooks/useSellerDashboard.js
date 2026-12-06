@@ -66,3 +66,18 @@ export function useDeleteProduct() {
     onError: (err) => toast.error(getErrorMessage(err)),
   });
 }
+
+export function useUpdateOrderStatus() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ orderId, status }) =>
+      sellerService.updateOrderStatus(orderId, status),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["seller", "orders"] });
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      toast.success(`Order marked as ${variables.status}`);
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  });
+}

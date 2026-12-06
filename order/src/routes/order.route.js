@@ -6,6 +6,7 @@ import {
     getOrderByIdController,
     getUserOrdersController,
     updateOrderAddressController,
+    updateOrderStatusController,
 } from "../controllers/order.controller.js";
 import { createOrderValidations, updateOrderAddressValidations } from "../middlewares/validation.middleware.js";
 
@@ -24,6 +25,12 @@ router.patch(
     createAuthMiddleware(["User", "USER"]),
     updateOrderAddressValidations,
     updateOrderAddressController,
+);
+
+router.patch(
+    "/:orderId/status",
+    createAuthMiddleware(["User", "USER", "Seller", "SELLER", "Admin", "ADMIN"]),
+    updateOrderStatusController,
 );
 
 export default router;

@@ -272,3 +272,63 @@ export const updateOrderAddressController = async (req, res) => {
         });
     }
 };
+
+const ALLOWED_STATUSES = ["confirmed", "shipped", "delivered"];
+
+export const updateOrderStatusController = async (req, res) => {
+    const { orderId } = req.params;
+    const nextStatus = String(req.body?.status || "").toLowerCase();
+
+    if (!mongoose.Types.ObjectId.isValid(orderId)) {
+        return res.status(400).json({
+            success: false,
+            error: { message: "Invalid order ID" },
+        });
+    }
+
+    if (!ALLOWED_STATUSES.includes(nextStatus)) {
+        return res.status(400).json({
+            success: false,
+            error: { message: "Status must be confirmed, shipped, or delivered" },
+        });
+    }
+
+    try {
+        const order = await OrderModel.findById(orderId);
+        if (!order) {
+            return res.status(404).json({
+                success: false,
+                error: { message: "Order not found" },
+            });
+        }
+
+        const role = String(req.user?.roles || req.user?.role || "").toUpperCase();
+        const userId = String(req.user?.id || req.user?._id);
+        const isSellerOrAdmin = role === "SELLER" || role === "ADMIN";
+
+        // Buyer sirf apna pending order payment verify hone par "confirmed" kar sakta hai
+        if (!isSellerOrAdmin) {
+            const isOwner = order.user.toString() === userId;
+            if (!isOwner || nextStatus !== "confirmed") {
+                return res.status(403).json({
+                    success: false,
+                    error: { message: "Forbidden" },
+                });
+            }
+        }
+
+        order.status = nextStatus;
+        await order.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Order status updated successfully",
+            order,
+        });
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            error: { message: error.message || "Internal Server Error" },
+        });
+    }
+};

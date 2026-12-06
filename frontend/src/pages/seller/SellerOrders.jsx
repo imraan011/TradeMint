@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ShoppingBag } from "lucide-react";
-import { useSellerOrders } from "@/hooks/useSellerDashboard";
+import { useSellerOrders, useUpdateOrderStatus } from "@/hooks/useSellerDashboard";
 import { getErrorMessage } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
@@ -19,6 +19,7 @@ export function SellerOrders() {
   }, []);
   const [page, setPage] = useState(1);
   const { data: orders = [], isLoading, isError, error, refetch } = useSellerOrders();
+  const statusMutation = useUpdateOrderStatus();
 
   if (isLoading) {
     return (
@@ -65,6 +66,7 @@ export function SellerOrders() {
               <th>Items</th>
               <th>Amount</th>
               <th>Status</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
@@ -91,6 +93,27 @@ export function SellerOrders() {
                   </td>
                   <td>
                     <OrderStatusBadge status={order.status} />
+                  </td>
+                  <td>
+                    {["pending", "confirmed"].includes(String(order.status).toLowerCase()) && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        loading={statusMutation.isPending}
+                        onClick={() => statusMutation.mutate({ orderId: id, status: "shipped" })}
+                      >
+                        Mark Shipped
+                      </Button>
+                    )}
+                    {String(order.status).toLowerCase() === "shipped" && (
+                      <Button
+                        size="sm"
+                        loading={statusMutation.isPending}
+                        onClick={() => statusMutation.mutate({ orderId: id, status: "delivered" })}
+                      >
+                        Mark Delivered
+                      </Button>
+                    )}
                   </td>
                 </tr>
               );

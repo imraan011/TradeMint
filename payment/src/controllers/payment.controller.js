@@ -104,12 +104,18 @@ export const verifyPaymentController = async (req, res) => {
 
         await publishToQueue("PAYMENT_SELLER_DASHBOARD.PAYMENT_COMPLETED", payment);
 
-        // Order ke items fetch karke product service ko stock decrement event bhejo
+        // Order ke items fetch karke product service ko stock decrement event bhejo + order confirmed mark karo
         try {
             const token = req.cookies?.token || req.headers.authorization?.split(" ")[1];
-            const orderRes = await axios.get(`http://localhost:3003/api/orders/${payment.order}`, {
-                headers: token ? { Authorization: `Bearer ${token}` } : {},
-            });
+            const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
+            const [orderRes] = await Promise.all([
+                axios.get(`http://localhost:3003/api/orders/${payment.order}`, { headers: authHeaders }),
+                axios.patch(
+                    `http://localhost:3003/api/orders/${payment.order}/status`,
+                    { status: "confirmed" },
+                    { headers: authHeaders },
+                ),
+            ]);
             const items = orderRes.data?.order?.items ?? orderRes.data?.data?.order?.items ?? [];
             if (items.length > 0) {
                 await publishToQueue("PAYMENT_PRODUCT.PAYMENT_COMPLETED", {
@@ -118,7 +124,7 @@ export const verifyPaymentController = async (req, res) => {
                 });
             }
         } catch (stockErr) {
-            console.warn("Could not publish stock decrement event:", stockErr.message);
+            console.warn("Could not update order/stock after payment:", stockErr.message);
         }
 
         return res.status(200).json({
