@@ -1,7 +1,7 @@
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { MessagesAnnotation, StateGraph } from "@langchain/langgraph";
 import { tools } from "./tools.js";
-import { AIMessage, ToolMessage } from "@langchain/core/messages";
+import { ToolMessage } from "@langchain/core/messages";
 
 const model = new ChatGoogleGenerativeAI({
     model: "gemini-3.8-flash",
@@ -37,7 +37,7 @@ const graph = new StateGraph(MessagesAnnotation)
 
         return { messages: toolCallResult };
     })
-    .addNode("chat", async (state, config) => {
+    .addNode("chat", async (state) => {
         const response = await model.invoke(state.messages);
 
         return {
@@ -57,27 +57,3 @@ const graph = new StateGraph(MessagesAnnotation)
     .addEdge("tools", "chat");
 
 export const agent = graph.compile();
-
-/*
-errors list 🥲
- 
- 
-agent.js ke Bugs:
- 
- 
-
-
-Missing tool_call_id: ToolMessage mein tool_call_id: call.id missing hai (Gemini crash kar dega).
-
-
-
-State Mutation: state.messages.push(...) mat karo 
-→
-→ nodes se return { messages: [...] } karo.
-
-
-
-Tools Binding: Line 40 par invoke mein tools pass karne ke bajaye model.bindTools(...) use karo.
-
-
-*/
