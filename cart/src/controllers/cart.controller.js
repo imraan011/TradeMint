@@ -1,5 +1,20 @@
 import mongoose from "mongoose";
+import axios from "axios";
 import CartModel from "../models/cart.model.js";
+
+async function checkProductStock(productId, desiredQty) {
+    const res = await axios.get(`http://localhost:3001/api/products/${productId}`);
+    const product = res.data?.productData ?? res.data?.data?.product ?? res.data;
+    if (!product) return { ok: false, status: 404, message: "Product not found" };
+    if (product.stock !== undefined && product.stock !== null && desiredQty > product.stock) {
+        return {
+            ok: false,
+            status: 400,
+            message: product.stock <= 0 ? "Product is out of stock" : `Only ${product.stock} left in stock`,
+        };
+    }
+    return { ok: true };
+}
 
 export async function getCartController(req, res) {
     try {
@@ -64,9 +79,18 @@ export async function addToCartController(req, res) {
         }
 
         const existingItemIndex = cart.items.findIndex((item) => item.productId.toString() === productId);
+        const nextQty = existingItemIndex >= 0 ? cart.items[existingItemIndex].quantity + quantity : quantity;
+
+        const stockCheck = await checkProductStock(productId, nextQty);
+        if (!stockCheck.ok) {
+            return res.status(stockCheck.status).json({
+                success: false,
+                error: { message: stockCheck.message },
+            });
+        }
 
         if (existingItemIndex >= 0) {
-            cart.items[existingItemIndex].quantity += quantity;
+            cart.items[existingItemIndex].quantity = nextQty;
         } else {
             cart.items.push({ productId, quantity });
         }
@@ -115,6 +139,13 @@ export async function updateCartItemController(req, res) {
             // Agar quantity 0 ya negative hai, toh item ko cart se remove kar do
             cart.items.splice(existingItemIndex, 1);
         } else {
+            const stockCheck = await checkProductStock(productId, quantity);
+            if (!stockCheck.ok) {
+                return res.status(stockCheck.status).json({
+                    success: false,
+                    error: { message: stockCheck.message },
+                });
+            }
             // Item ki quantity update karo
             cart.items[existingItemIndex].quantity = quantity;
         }

@@ -118,10 +118,16 @@ export const verifyPaymentController = async (req, res) => {
             ]);
             const items = orderRes.data?.order?.items ?? orderRes.data?.data?.order?.items ?? [];
             if (items.length > 0) {
-                await publishToQueue("PAYMENT_PRODUCT.PAYMENT_COMPLETED", {
-                    orderId: payment.order,
-                    items,
-                });
+                await Promise.all([
+                    publishToQueue("PAYMENT_PRODUCT.PAYMENT_COMPLETED", {
+                        orderId: payment.order,
+                        items,
+                    }),
+                    publishToQueue("PAYMENT_SELLER_DASHBOARD.STOCK_DECREMENTED", {
+                        orderId: payment.order,
+                        items,
+                    }),
+                ]);
             }
         } catch (stockErr) {
             console.warn("Could not update order/stock after payment:", stockErr.message);

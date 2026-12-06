@@ -71,10 +71,11 @@ export function useUpdateOrderStatus() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ orderId, status }) =>
-      sellerService.updateOrderStatus(orderId, status),
+    mutationFn: ({ orderId, status, otp }) =>
+      sellerService.updateOrderStatus(orderId, status, otp),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["seller", "orders"] });
+      queryClient.invalidateQueries({ queryKey: ["order", variables.orderId] });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       toast.success(`Order marked as ${variables.status}`);
     },

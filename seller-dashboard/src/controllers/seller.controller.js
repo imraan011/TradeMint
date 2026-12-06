@@ -76,10 +76,11 @@ export async function getOrders(req, res) {
         const ids = new Set(productIds.map(String));
         return res.json(
             orders.map((order) => {
-                const { totalAmount, tax, shippingCharges, ...rest } = order.toObject();
+                const { totalAmount, tax, shippingCharges, deliveryOtp, ...rest } = order.toObject();
                 void totalAmount;
                 void tax;
                 void shippingCharges;
+                void deliveryOtp;
                 return { ...rest, items: rest.items.filter((i) => ids.has(String(i.productId))) };
             }),
         );
@@ -94,7 +95,7 @@ export async function getProducts(req, res) {
         const sellerId = req.user.id || req.user._id;
         const products = await ProductModel.find({ seller: sellerId });
 
-        const lowStockProducts = products.filter((product) => product.stock < 10);
+        const lowStockProducts = products.filter((product) => product.stock <= 5);
         return res.json({ products, lowStockProducts });
     } catch (error) {
         console.error("Error fetching seller products:", error);

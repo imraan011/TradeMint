@@ -90,6 +90,10 @@ const orderSchema = new mongoose.Schema(
             type: Number,
             default: 0,
         },
+        deliveryOtp: {
+            type: String,
+            default: null,
+        },
     },
     { timestamps: true },
 );

@@ -84,6 +84,15 @@ export const createOrderController = async (req, res) => {
 
         await order.save();
 
+        // Order create hone ke baad user ka cart empty karo
+        try {
+            await axios.delete(`http://localhost:3002/api/cart`, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+        } catch (clearErr) {
+            console.warn("Could not clear cart after order creation:", clearErr.message);
+        }
+
         await publishToQueue("ORDER_SELLER_DASHBOARD.ORDER_CREATED", order); // Notify other services about the new order
 
         return res.status(201).json({
@@ -205,6 +214,10 @@ export const deleteOrderController = async (req, res) => {
         order.status = "canceled";
         order.canceledAt = new Date();
         await order.save();
+        await publishToQueue("ORDER_SELLER_DASHBOARD.ORDER_STATUS_UPDATED", {
+            orderId: order._id,
+            status: order.status,
+        });
 
         return res.status(200).json({
             success: true,
@@ -317,8 +330,28 @@ export const updateOrderStatusController = async (req, res) => {
             }
         }
 
+        if (nextStatus === "shipped") {
+            order.deliveryOtp = String(Math.floor(100000 + Math.random() * 900000));
+        }
+
+        if (nextStatus === "delivered") {
+            const submittedOtp = String(req.body?.otp || "").trim();
+            if (!order.deliveryOtp || submittedOtp !== order.deliveryOtp) {
+                return res.status(400).json({
+                    success: false,
+                    error: { message: "Invalid delivery OTP" },
+                });
+            }
+            order.deliveryOtp = null;
+        }
+
         order.status = nextStatus;
         await order.save();
+
+        await publishToQueue("ORDER_SELLER_DASHBOARD.ORDER_STATUS_UPDATED", {
+            orderId: order._id,
+            status: order.status,
+        });
 
         return res.status(200).json({
             success: true,

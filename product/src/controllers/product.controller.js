@@ -191,6 +191,7 @@ export async function updateProductController(req, res) {
         if (price.currency !== undefined) product.price.currency = price.currency;
 
         await product.save();
+        await publishToQueue("PRODUCT_SELLER_DASHBOARD.PRODUCT_UPDATED", product);
 
         return res.status(200).json({
             success: true,
@@ -235,6 +236,7 @@ export async function deleteProductController(req, res) {
         }
 
         await ProductModel.deleteOne({ _id: id });
+        await publishToQueue("PRODUCT_SELLER_DASHBOARD.PRODUCT_DELETED", { _id: id });
 
         return res.status(200).json({
             success: true,

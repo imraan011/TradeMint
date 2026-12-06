@@ -89,6 +89,29 @@ export function OrderDetail() {
 
       <section className={styles.card}>
         <OrderTimeline status={order.status} />
+        {String(order.status).toLowerCase() === "shipped" && order.deliveryOtp && (
+          <div
+            style={{
+              marginTop: 14,
+              padding: "12px 16px",
+              borderRadius: "var(--radius)",
+              backgroundColor: "var(--surface)",
+              border: "1px dashed var(--accent)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+              flexWrap: "wrap",
+            }}
+          >
+            <span style={{ fontSize: "0.875rem", color: "var(--text-muted)" }}>
+              Share this 6-digit Delivery OTP upon delivery:
+            </span>
+            <strong style={{ fontSize: "1.25rem", letterSpacing: "0.2em", fontFamily: "monospace" }}>
+              {order.deliveryOtp}
+            </strong>
+          </div>
+        )}
       </section>
 
       <section className={styles.card}>

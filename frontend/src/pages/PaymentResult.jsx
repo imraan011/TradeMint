@@ -32,6 +32,9 @@ export function PaymentResult() {
     if (isSuccess) {
       queryClient.invalidateQueries({ queryKey: CART_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["product"] });
+      queryClient.invalidateQueries({ queryKey: ["seller", "products"] });
     }
   }, [isSuccess, queryClient]);
 

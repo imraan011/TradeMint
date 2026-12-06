@@ -33,5 +33,7 @@ export const updateProduct = (id, data) =>
 export const deleteProduct = (id) =>
   api.delete(`/products/${id}`).then((res) => res.data);
 
-export const updateOrderStatus = (orderId, status) =>
-  api.patch(`/orders/${orderId}/status`, { status }).then((res) => res.data.order ?? res.data);
+export const updateOrderStatus = (orderId, status, otp) =>
+  api
+    .patch(`/orders/${orderId}/status`, { status, ...(otp ? { otp } : {}) })
+    .then((res) => res.data.order ?? res.data);

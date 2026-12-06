@@ -27,6 +27,7 @@ export function Checkout() {
   const createOrderMutation = useMutation({
     mutationFn: (shippingAddress) => orderService.createOrder({ shippingAddress }),
     onSuccess: async (order) => {
+      queryClient.invalidateQueries({ queryKey: CART_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       await pay(order, user);
     },

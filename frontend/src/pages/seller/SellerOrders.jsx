@@ -5,6 +5,8 @@ import { getErrorMessage } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Input } from "@/components/ui/Input";
+import { Modal } from "@/components/ui/Modal";
 import { Pagination } from "@/components/ui/Pagination";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { Spinner } from "@/components/ui/Spinner";
@@ -18,6 +20,8 @@ export function SellerOrders() {
     document.title = "Seller Orders — TradeMint";
   }, []);
   const [page, setPage] = useState(1);
+  const [deliverTargetId, setDeliverTargetId] = useState(null);
+  const [otp, setOtp] = useState("");
   const { data: orders = [], isLoading, isError, error, refetch } = useSellerOrders();
   const statusMutation = useUpdateOrderStatus();
 
@@ -108,10 +112,12 @@ export function SellerOrders() {
                     {String(order.status).toLowerCase() === "shipped" && (
                       <Button
                         size="sm"
-                        loading={statusMutation.isPending}
-                        onClick={() => statusMutation.mutate({ orderId: id, status: "delivered" })}
+                        onClick={() => {
+                          setOtp("");
+                          setDeliverTargetId(id);
+                        }}
                       >
-                        Mark Delivered
+                        Verify &amp; Deliver
                       </Button>
                     )}
                   </td>
@@ -123,6 +129,44 @@ export function SellerOrders() {
       </div>
 
       <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+
+      <Modal
+        open={Boolean(deliverTargetId)}
+        onClose={() => setDeliverTargetId(null)}
+        title="Verify Delivery OTP"
+      >
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!deliverTargetId) return;
+            await statusMutation.mutateAsync({
+              orderId: deliverTargetId,
+              status: "delivered",
+              otp: otp.trim(),
+            });
+            setDeliverTargetId(null);
+            setOtp("");
+          }}
+          style={{ display: "flex", flexDirection: "column", gap: 14 }}
+        >
+          <Input
+            label="6-digit Delivery OTP (from customer)"
+            placeholder="123456"
+            maxLength={6}
+            value={otp}
+            onChange={(e) => setOtp(e.target.value)}
+            required
+          />
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+            <Button type="button" variant="secondary" onClick={() => setDeliverTargetId(null)}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={statusMutation.isPending} disabled={otp.trim().length < 6}>
+              Confirm Delivery
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
