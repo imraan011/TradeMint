@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 
+
 const authConfig = process.env.EMAIL_APP_PASSWORD
     ? {
           user: process.env.EMAIL_USER,
