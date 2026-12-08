@@ -68,19 +68,6 @@
   z-index: 2;
 }
 
-.discountBadge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 2;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background-color: var(--danger);
-  color: #ffffff;
-  font-size: $text-xs;
-  font-weight: 700;
-}
-
 .favoriteBtn {
   position: absolute;
   top: 12px;
@@ -124,31 +111,6 @@
   flex: 1;
 }
 
-.ratingRow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.stars {
-  display: flex;
-  gap: 2px;
-}
-
-.starFilled {
-  color: #f59e0b;
-  fill: currentColor;
-}
-
-.starEmpty {
-  color: var(--border);
-}
-
-.reviewText {
-  font-size: $text-xs;
-  color: var(--text-muted);
-}
-
 .title {
   font-size: $text-base;
   font-weight: 700;
@@ -170,12 +132,6 @@
   font-size: $text-xl;
   font-weight: 700;
   color: var(--primary);
-}
-
-.originalPrice {
-  font-size: $text-sm;
-  color: var(--text-muted);
-  text-decoration: line-through;
 }
 
 .overlay {

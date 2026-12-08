@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heart, ImageOff, ShoppingCart, Star } from "lucide-react";
+import { Heart, ImageOff, ShoppingCart } from "lucide-react";
 import clsx from "clsx";
 import { Button } from "@/components/ui/Button";
 import styles from "./ProductRevealCard.module.scss";
@@ -7,28 +7,21 @@ import styles from "./ProductRevealCard.module.scss";
 export function ProductRevealCard({
   name,
   price,
-  originalPrice,
-  discountPercent,
   image,
   description,
-  rating,
-  reviewCount,
   badge,
   highlights = [],
   inStock = true,
   isAdding = false,
   onAdd,
   onViewDetails,
-  onFavorite,
   className,
 }) {
   const [isFavorite, setIsFavorite] = useState(false);
 
   const handleFavorite = (e) => {
     e.stopPropagation();
-    const next = !isFavorite;
-    setIsFavorite(next);
-    onFavorite?.(next);
+    setIsFavorite((prev) => !prev);
   };
 
   const handleAdd = (e) => {
@@ -59,9 +52,6 @@ export function ProductRevealCard({
         <div className={styles.imageGradient} aria-hidden="true" />
 
         {badge && <div className={styles.topLeft}>{badge}</div>}
-        {!badge && discountPercent > 0 && (
-          <div className={styles.discountBadge}>{discountPercent}% OFF</div>
-        )}
 
         <button
           type="button"
@@ -75,31 +65,9 @@ export function ProductRevealCard({
       </div>
 
       <div className={styles.body}>
-        {typeof rating === "number" && (
-          <div className={styles.ratingRow}>
-            <div className={styles.stars} aria-label={`Rated ${rating} out of 5`}>
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star
-                  key={i}
-                  size={14}
-                  className={i < Math.floor(rating) ? styles.starFilled : styles.starEmpty}
-                />
-              ))}
-            </div>
-            <span className={styles.reviewText}>
-              {rating}
-              {typeof reviewCount === "number" ? ` (${reviewCount})` : ""}
-            </span>
-          </div>
-        )}
-
         <h3 className={styles.title}>{name}</h3>
-
         <div className={styles.priceRow}>
           <span className={styles.price}>{price}</span>
-          {originalPrice && (
-            <span className={styles.originalPrice}>{originalPrice}</span>
-          )}
         </div>
       </div>
 
