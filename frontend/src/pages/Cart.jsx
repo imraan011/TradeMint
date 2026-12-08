@@ -1,23 +1,39 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useQueries } from "@tanstack/react-query";
 import { ShoppingBag } from "lucide-react";
 import { useCart, useClearCart } from "@/hooks/useCart";
 import { getErrorMessage } from "@/lib/api";
+import { getProduct } from "@/services/productService";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
+import { ReceiptCheckout } from "@/components/ui/ReceiptCheckout";
 import { Spinner } from "@/components/ui/Spinner";
 import { CartItem } from "@/components/cart/CartItem";
-import { CartSummary } from "@/components/cart/CartSummary";
 import styles from "./Cart.module.scss";
 
 export function Cart() {
   useEffect(() => {
     document.title = "Shopping Cart — TradeMint";
   }, []);
+  const navigate = useNavigate();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const { items, totalAmount, isLoading, isError, error, refetch } = useCart();
+  const { items, isLoading, isError, error, refetch } = useCart();
   const clearMutation = useClearCart();
+
+  // Cart items me product details na ho to receipt ke liye fetch kar rahe hain
+  const productQueries = useQueries({
+    queries: items.map((item) => {
+      const id = item.productId?._id ?? item.productId;
+      return {
+        queryKey: ["product", id],
+        queryFn: () => getProduct(id),
+        enabled: Boolean(id) && typeof item.productId !== "object",
+        staleTime: 60_000,
+      };
+    }),
+  });
 
   if (isLoading) {
     return (
@@ -52,6 +68,27 @@ export function Cart() {
     );
   }
 
+  const receiptItems = items.map((item, idx) => {
+    const pid = item.productId?._id ?? item.productId;
+    const product =
+      typeof item.productId === "object"
+        ? item.productId
+        : productQueries[idx]?.data;
+    const unitAmount = product?.price?.amount ?? 0;
+    return {
+      id: String(pid ?? idx),
+      name: product?.title ?? `Item #${String(pid).slice(-6)}`,
+      description: product?.category ? String(product.category).toUpperCase() : undefined,
+      quantity: Math.max(1, Number(item.quantity) || 1),
+      price: Math.max(0, Math.round(unitAmount * 100)),
+    };
+  });
+
+  const cartCurrency =
+    (typeof items[0]?.productId === "object"
+      ? items[0].productId?.price?.currency
+      : productQueries[0]?.data?.price?.currency) ?? "INR";
+
   const handleConfirmClear = async () => {
     await clearMutation.mutateAsync();
     setConfirmOpen(false);
@@ -81,14 +118,15 @@ export function Cart() {
         </div>
 
         <aside className={styles.sidebar}>
-          <CartSummary
-            items={items}
-            totalAmount={totalAmount}
-            actions={
-              <Button as={Link} to="/checkout" size="lg">
-                Proceed to checkout
-              </Button>
-            }
+          <ReceiptCheckout
+            items={receiptItems}
+            storeName="TRADEMINT"
+            orderNumber="CART"
+            metaRight="SUMMARY"
+            currency={cartCurrency}
+            locale="en-IN"
+            payLabel="Checkout"
+            onPay={() => navigate("/checkout")}
           />
         </aside>
       </div>

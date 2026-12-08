@@ -72,6 +72,15 @@
   font-weight: 600;
 }
 
+.receiptWrap {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
