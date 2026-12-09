@@ -28,7 +28,10 @@ export function Login() {
   const onSubmit = async (values) => {
     setSubmitting(true);
     try {
-      const user = await login(values);
+      const user = await login({
+        ...values,
+        email: values.email.trim().toLowerCase(),
+      });
       toast.success("Welcome back!");
       const fallback = user?.roles === "SELLER" ? "/seller" : "/";
       const redirectTo = location.state?.from?.pathname || fallback;
@@ -56,7 +59,7 @@ export function Login() {
             {...register("email", {
               required: "Email is required",
               pattern: {
-                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                value: /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/,
                 message: "Enter a valid email address",
               },
             })}

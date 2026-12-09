@@ -1,4 +1,26 @@
+import { resolveMx } from "dns/promises";
 import { body, validationResult } from "express-validator";
+
+/**
+ * Verify that an email address belongs to a domain with valid MX records.
+ * Skipped in test mode so offline Jest suites using example.com keep passing.
+ */
+async function verifyEmailDomain(value) {
+    if (process.env.NODE_ENV === "test") return true;
+    const domain = String(value).split("@")[1];
+    if (!domain) throw new Error("email must include a valid domain");
+
+    try {
+        const records = await resolveMx(domain);
+        const hasValidExchange = records.some((r) => Boolean(r.exchange));
+        if (!hasValidExchange) {
+            throw new Error("email domain does not accept mail");
+        }
+        return true;
+    } catch {
+        throw new Error("Please use a valid email address with an active mail domain");
+    }
+}
 
 const responseWithValidationErrors = (req, res, next) => {
     const errors = validationResult(req);
@@ -22,7 +44,13 @@ export const registerUserValidations = [
         .withMessage("username is required")
         .isLength({ min: 3 })
         .withMessage("username must be at least 3 characters long"),
-    body("email").isEmail().withMessage("email must be a valid email address"),
+    body("email")
+        .trim()
+        .toLowerCase()
+        .isEmail()
+        .withMessage("email must be a valid email address")
+        .bail()
+        .custom(verifyEmailDomain),
     body("password")
         .isLength({ min: 8 })
         .withMessage("password must be at least 8 characters long"),
@@ -47,8 +75,12 @@ export const registerUserValidations = [
 export const loginUserValidations = [
     body("email")
         .optional()
+        .trim()
+        .toLowerCase()
         .isEmail()
-        .withMessage("email must be a valid email address"),
+        .withMessage("email must be a valid email address")
+        .bail()
+        .custom(verifyEmailDomain),
     body("password")
         .isLength({ min: 8 })
         .withMessage("password must be at least 8 characters long"),

@@ -42,7 +42,7 @@ export function Register() {
     try {
       const data = await registerUser({
         username: values.username.trim(),
-        email: values.email.trim(),
+        email: values.email.trim().toLowerCase(),
         password: values.password,
         fullname: {
           firstname: values.firstname.trim(),
@@ -136,7 +136,7 @@ export function Register() {
             {...register("email", {
               required: "Email is required",
               pattern: {
-                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                value: /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/,
                 message: "Enter a valid email address",
               },
             })}
