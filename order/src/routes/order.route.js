@@ -9,19 +9,25 @@ import {
     updateOrderStatusController,
 } from "../controllers/order.controller.js";
 import { createOrderValidations, updateOrderAddressValidations } from "../middlewares/validation.middleware.js";
+import { createRateLimiter } from "../middlewares/rateLimit.middleware.js";
 
 const router = express.Router();
+const orderWriteLimiter = createRateLimiter({
+    max: 20,
+    message: "Too many order requests, please try again later.",
+});
 
-router.post("/", createAuthMiddleware(["User", "USER"]), createOrderValidations, createOrderController);
+router.post("/", orderWriteLimiter, createAuthMiddleware(["User", "USER"]), createOrderValidations, createOrderController);
 
 router.get("/me", createAuthMiddleware(["User", "USER"]), getUserOrdersController);
 
 router.get("/:orderId", createAuthMiddleware(["User", "USER"]), getOrderByIdController);
 
-router.post("/:orderId/cancel", createAuthMiddleware(["User", "USER"]), deleteOrderController);
+router.post("/:orderId/cancel", orderWriteLimiter, createAuthMiddleware(["User", "USER"]), deleteOrderController);
 
 router.patch(
     "/:orderId/address",
+    orderWriteLimiter,
     createAuthMiddleware(["User", "USER"]),
     updateOrderAddressValidations,
     updateOrderAddressController,
@@ -29,6 +35,7 @@ router.patch(
 
 router.patch(
     "/:orderId/status",
+    orderWriteLimiter,
     createAuthMiddleware(["User", "USER", "Seller", "SELLER", "Admin", "ADMIN"]),
     updateOrderStatusController,
 );
