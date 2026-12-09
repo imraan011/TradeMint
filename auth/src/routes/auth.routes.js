@@ -15,13 +15,18 @@ import {
     registerUser,
 } from "../controllers/auth.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
+import { createRateLimiter } from "../middlewares/rateLimit.middleware.js";
 
 const router = Router();
+const authStrictLimiter = createRateLimiter({
+    max: 15,
+    message: "Too many authentication attempts, please try again later.",
+});
 
 // auth routes
-router.post("/register", registerUserValidations, registerUser);
-router.post("/login", loginUserValidations, loginUser);
-router.post("/refresh", refreshAccessToken);
+router.post("/register", authStrictLimiter, registerUserValidations, registerUser);
+router.post("/login", authStrictLimiter, loginUserValidations, loginUser);
+router.post("/refresh", authStrictLimiter, refreshAccessToken);
 router.post("/logout", logoutUser);
 router.get("/me", authMiddleware, getMe);
 
