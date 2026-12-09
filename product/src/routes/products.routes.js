@@ -10,13 +10,19 @@ import {
     updateProductController,
 } from "../controllers/product.controller.js";
 import { createProductValidator, updateProductValidator } from "../middlewares/product.validator.js";
+import { createRateLimiter } from "../middlewares/rateLimit.middleware.js";
 
 const upload = multer({ storage: multer.memoryStorage() });
 const router = Router();
+const productWriteLimiter = createRateLimiter({
+    max: 20,
+    message: "Too many product write requests, please slow down.",
+});
 
 // POST /api/products route
 router.post(
     "/",
+    productWriteLimiter,
     createAuthMiddleware(["Seller", "Admin", "SELLER", "ADMIN"]),
     upload.array("images", 5),
     createProductValidator,
@@ -35,12 +41,13 @@ router.get("/:id", getProductByIdController);
 //PATCH /api/products/:id route // protected route
 router.patch(
     "/:id",
+    productWriteLimiter,
     createAuthMiddleware(["Seller", "Admin", "SELLER", "ADMIN"]),
     updateProductValidator,
     updateProductController,
 );
 
 //DELETE /api/products/:id route // protected route
-router.delete("/:id", createAuthMiddleware(["Seller", "Admin", "SELLER", "ADMIN"]), deleteProductController);
+router.delete("/:id", productWriteLimiter, createAuthMiddleware(["Seller", "Admin", "SELLER", "ADMIN"]), deleteProductController);
 
 export default router;
