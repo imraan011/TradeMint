@@ -83,6 +83,7 @@ sequenceDiagram
 |---|---|---|---|
 | POST | `/api/products` | Seller / Admin | Create product (`multipart/form-data`, 1 to 5 `images`) |
 | GET | `/api/products` | Public | List and search |
+| POST | `/api/products/batch` | Public | Batch fetch by `ids[]` (max 50) |
 | GET | `/api/products/seller` | Seller / Admin | Logged-in seller's products |
 | GET | `/api/products/:id` | Public | Product details |
 | PATCH | `/api/products/:id` | Owner / Admin | Update title, description, price |
@@ -162,7 +163,7 @@ npm run dev
 
 ## Tests
 
-44 test cases (Jest, Supertest, in-memory MongoDB, `MockRedis`).
+46 test cases (Jest, Supertest, in-memory MongoDB, `MockRedis`).
 
 ```bash
 npm test

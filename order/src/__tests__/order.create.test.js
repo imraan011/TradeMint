@@ -86,6 +86,31 @@ describe("POST /api/orders", () => {
 
             return Promise.reject(new Error(`Unhandled URL in test mock: ${url}`));
         });
+
+        jest.spyOn(axios, "post").mockImplementation((url) => {
+            if (url.includes("/api/products/batch")) {
+                return Promise.resolve({
+                    data: {
+                        success: true,
+                        data: {
+                            products: [
+                                {
+                                    _id: mockProductId,
+                                    title: "Wireless Mouse",
+                                    price: {
+                                        amount: 500,
+                                        currency: "INR",
+                                    },
+                                    stock: 10,
+                                },
+                            ],
+                        },
+                    },
+                });
+            }
+
+            return Promise.reject(new Error(`Unhandled POST URL in test mock: ${url}`));
+        });
     });
 
     // ═══════════════════════════════════════════════════════════════════════════

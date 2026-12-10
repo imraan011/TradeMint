@@ -135,6 +135,9 @@ Create `.env` inside this folder.
 | `MONGODB_URI` | MongoDB connection string |
 | `JWT_SECRET` | Access token secret, same value in every service |
 | `RABBITMQ_URL` | RabbitMQ connection URL |
+| `CART_SERVICE_URL` | Cart service base URL (default `http://localhost:3002`) |
+| `PRODUCT_SERVICE_URL` | Product service base URL (default `http://localhost:3001`) |
+| `SERVICE_REQUEST_TIMEOUT_MS` | HTTP timeout for downstream service calls in ms (default `5000`) |
 
 ## Run locally
 
@@ -154,7 +157,6 @@ npm test
 
 ## Known limitations
 
-- Service URLs are hardcoded to `localhost`.
 - Stock is checked but not reduced.
 - The cart is not cleared after ordering.
 - Payment does not update the order status.

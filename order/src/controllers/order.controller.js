@@ -3,6 +3,10 @@ import OrderModel from "../models/order.model.js";
 import mongoose from "mongoose";
 import { publishToQueue } from "../broker/broker.js";
 
+const CART_SERVICE_URL = process.env.CART_SERVICE_URL || "http://localhost:3002";
+const PRODUCT_SERVICE_URL = process.env.PRODUCT_SERVICE_URL || "http://localhost:3001";
+const SERVICE_TIMEOUT_MS = Number(process.env.SERVICE_REQUEST_TIMEOUT_MS || 5000);
+
 export const createOrderController = async (req, res) => {
     try {
         const user = req.user;
@@ -14,10 +18,11 @@ export const createOrderController = async (req, res) => {
         const { shippingAddress } = req.body;
 
         // 1. Fetch user's cart from Cart Service (Prevents Client-Side Tampering)
-        const cartResponse = await axios.get(`http://localhost:3002/api/cart`, {
+        const cartResponse = await axios.get(`${CART_SERVICE_URL}/api/cart`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
+            timeout: SERVICE_TIMEOUT_MS,
         });
 
         const cartItems = cartResponse.data.cart?.items;
@@ -28,17 +33,19 @@ export const createOrderController = async (req, res) => {
             });
         }
 
-        // 2. Fetch authoritative price and stock from Product Service
-        const products = await Promise.all(
-            cartItems.map(async (cartItem) => {
-                const response = await axios.get(`http://localhost:3001/api/products/${cartItem.productId}`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                });
-                return response.data.productData || response.data;
-            }),
+        // 2. Fetch authoritative price and stock from Product Service in a single batch call
+        const productIds = cartItems.map((item) => item.productId);
+        const productBatchResponse = await axios.post(
+            `${PRODUCT_SERVICE_URL}/api/products/batch`,
+            { ids: productIds },
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                timeout: SERVICE_TIMEOUT_MS,
+            },
         );
+        const products = productBatchResponse.data?.data?.products || [];
 
         let itemSubtotal = 0;
         const orderItems = cartItems.map((cartItem) => {
@@ -86,8 +93,9 @@ export const createOrderController = async (req, res) => {
 
         // Order create hone ke baad user ka cart empty karo
         try {
-            await axios.delete(`http://localhost:3002/api/cart`, {
+            await axios.delete(`${CART_SERVICE_URL}/api/cart`, {
                 headers: { Authorization: `Bearer ${token}` },
+                timeout: SERVICE_TIMEOUT_MS,
             });
         } catch (clearErr) {
             console.warn("Could not clear cart after order creation:", clearErr.message);

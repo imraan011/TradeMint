@@ -6,6 +6,7 @@ import {
     deleteProductController,
     getProductByIdController,
     getProductController,
+    getProductsBatchController,
     getProductsBySellerController,
     updateProductController,
 } from "../controllers/product.controller.js";
@@ -31,6 +32,9 @@ router.post(
 
 // GET /api/products route
 router.get("/", getProductController);
+
+// POST /api/products/batch route (N+1 calls avoid karne ke liye)
+router.post("/batch", getProductsBatchController);
 
 // GET /api/products/seller/:sellerId route
 router.get("/seller", createAuthMiddleware(["Seller", "Admin", "SELLER", "ADMIN"]), getProductsBySellerController);

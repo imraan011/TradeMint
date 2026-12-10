@@ -329,3 +329,45 @@ export async function getProductsBySellerController(req, res) {
         });
     }
 }
+
+const MAX_BATCH_IDS = 50;
+
+export async function getProductsBatchController(req, res) {
+    const { ids } = req.body ?? {};
+    if (!Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({
+            success: false,
+            error: { message: "ids must be a non-empty array" },
+        });
+    }
+
+    const uniqueIds = [...new Set(ids.map(String))];
+    if (uniqueIds.length > MAX_BATCH_IDS) {
+        return res.status(400).json({
+            success: false,
+            error: { message: `Cannot fetch more than ${MAX_BATCH_IDS} products per batch` },
+        });
+    }
+
+    const hasInvalidId = uniqueIds.some((id) => !mongoose.Types.ObjectId.isValid(id));
+    if (hasInvalidId) {
+        return res.status(400).json({
+            success: false,
+            error: { message: "One or more product IDs are invalid" },
+        });
+    }
+
+    try {
+        const products = await ProductModel.find({ _id: { $in: uniqueIds } }).lean();
+        return res.status(200).json({
+            success: true,
+            message: "Products fetched successfully",
+            data: { products },
+        });
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            error: { message: `Internal server error: ${error.message}` },
+        });
+    }
+}
