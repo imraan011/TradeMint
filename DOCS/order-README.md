@@ -100,7 +100,7 @@ All routes need a `USER` access token.
 
 | Field | Type | Notes |
 |---|---|---|
-| user | ObjectId | Buyer |
+| user | ObjectId | Buyer (compound index `{ user: 1, createdAt: -1 }`) |
 | items[] | Array | productId, quantity, price { amount, currency } |
 | shippingAddress | Subdocument | street, city, state, pincode, country |
 | status | String | PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELED (lowercase also accepted) |

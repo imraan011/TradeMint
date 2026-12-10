@@ -40,5 +40,8 @@ productSchema.index({
     title: "text",
     description: "text",
 });
+// Price range aur seller queries ko fast karne ke liye indexes
+productSchema.index({ "price.amount": 1 });
+productSchema.index({ seller: 1 });
 
 export const ProductModel = mongoose.model("Product", productSchema);

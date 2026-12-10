@@ -98,6 +98,9 @@ const orderSchema = new mongoose.Schema(
     { timestamps: true },
 );
 
+// User orders ko latest-first sort ke saath fast fetch karne ke liye compound index
+orderSchema.index({ user: 1, createdAt: -1 });
+
 const OrderModel = mongoose.model("Order", orderSchema);
 
 export default OrderModel;

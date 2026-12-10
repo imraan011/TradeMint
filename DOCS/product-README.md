@@ -108,9 +108,9 @@ sequenceDiagram
 |---|---|---|
 | title | String | Required, text indexed |
 | description | String | Max 500 characters via API, text indexed |
-| price.amount | Number | Required, greater than 0 |
+| price.amount | Number | Required, greater than 0, indexed |
 | price.currency | String | `INR` (default) or `USD` |
-| seller | ObjectId | Owner user id |
+| seller | ObjectId | Owner user id, indexed |
 | image[] | Array | url, thumbnail, id |
 | stock | Number | API default 10 |
 
