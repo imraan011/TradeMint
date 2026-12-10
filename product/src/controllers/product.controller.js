@@ -2,6 +2,12 @@ import mongoose from "mongoose";
 import { uploadImage } from "../services/imagekit.service.js";
 import { ProductModel } from "../models/product.model.js";
 import { publishToQueue } from "../broker/broker.js";
+import {
+    buildProductListCacheKey,
+    getCachedJson,
+    invalidateProductCache,
+    setCachedJson,
+} from "../db/redis.js";
 
 //accept multipart/form-data with images : {title , description, price.amount, price.currency, images[] }
 export async function createProductController(req, res) {
@@ -42,6 +48,9 @@ export async function createProductController(req, res) {
                 id: img.id,
             })),
         });
+
+        // naye product ke baad catalog cache invalidate karo
+        await invalidateProductCache();
 
         await publishToQueue("PRODUCT_SELLER_DASHBOARD.PRODUCT_CREATED", product);
         await publishToQueue("PRODUCT_NOTIFICATION.PRODUCT_CREATED", {
@@ -91,9 +100,30 @@ export async function getProductController(req, res) {
             };
         }
 
+        const cappedLimit = Math.min(Number(limit), 20);
+        const cacheKey = await buildProductListCacheKey({
+            q,
+            minPrice,
+            maxPrice,
+            skip: Number(skip),
+            limit: cappedLimit,
+        });
+
+        const cachedProducts = await getCachedJson(cacheKey);
+        if (cachedProducts) {
+            return res.status(200).json({
+                success: true,
+                message: "Products fetched successfully",
+                data: { products: cachedProducts },
+            });
+        }
+
         const products = await ProductModel.find(filter)
             .skip(Number(skip))
-            .limit(Math.min(Number(limit), 20)); // Limit ko 20 se zyada nahi hone denge
+            .limit(cappedLimit) // Limit ko 20 se zyada nahi hone denge
+            .lean();
+
+        await setCachedJson(cacheKey, products);
 
         return res.status(200).json({
             success: true,
@@ -120,13 +150,25 @@ export async function getProductByIdController(req, res) {
     }
 
     try {
-        const product = await ProductModel.findById(id);
+        const cacheKey = `product:id:${id}`;
+        const cachedProduct = await getCachedJson(cacheKey);
+        if (cachedProduct) {
+            return res.status(200).json({
+                success: true,
+                message: "Product fetched successfully",
+                productData: cachedProduct,
+            });
+        }
+
+        const product = await ProductModel.findById(id).lean();
         if (!product) {
             return res.status(404).json({
                 success: false,
                 error: { message: "Product not found" },
             });
         }
+
+        await setCachedJson(cacheKey, product);
         return res.status(200).json({
             success: true,
             message: "Product fetched successfully",
@@ -191,6 +233,7 @@ export async function updateProductController(req, res) {
         if (price.currency !== undefined) product.price.currency = price.currency;
 
         await product.save();
+        await invalidateProductCache(id);
         await publishToQueue("PRODUCT_SELLER_DASHBOARD.PRODUCT_UPDATED", product);
 
         return res.status(200).json({
@@ -216,13 +259,25 @@ export async function deleteProductController(req, res) {
     }
 
     try {
-        const product = await ProductModel.findById(id);
+        const cacheKey = `product:id:${id}`;
+        const cachedProduct = await getCachedJson(cacheKey);
+        if (cachedProduct) {
+            return res.status(200).json({
+                success: true,
+                message: "Product fetched successfully",
+                productData: cachedProduct,
+            });
+        }
+
+        const product = await ProductModel.findById(id).lean();
         if (!product) {
             return res.status(404).json({
                 success: false,
                 error: { message: "Product not found" },
             });
         }
+
+        await setCachedJson(cacheKey, product);
 
         const userRole = String(req.user.role || req.user.roles || "").toUpperCase();
         const isAdmin = userRole === "ADMIN";
@@ -236,6 +291,7 @@ export async function deleteProductController(req, res) {
         }
 
         await ProductModel.deleteOne({ _id: id });
+        await invalidateProductCache(id);
         await publishToQueue("PRODUCT_SELLER_DASHBOARD.PRODUCT_DELETED", { _id: id });
 
         return res.status(200).json({
@@ -258,7 +314,8 @@ export async function getProductsBySellerController(req, res) {
     try {
         const products = await ProductModel.find({ seller: seller.id })
             .skip(Number(skip))
-            .limit(Math.min(Number(limit), 20));
+            .limit(Math.min(Number(limit), 20))
+            .lean();
 
         return res.status(200).json({
             success: true,

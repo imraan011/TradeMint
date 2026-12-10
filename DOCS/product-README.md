@@ -14,6 +14,7 @@ flowchart LR
     UP --> V[Validator]
     V --> CT[Product controller]
     R -->|public reads| CT
+    CT <-->|60s cache| RD[(Redis)]
     CT --> IK[ImageKit]
     CT --> DB[(MongoDB)]
     CT --> MQ[(RabbitMQ)]
@@ -32,14 +33,17 @@ product/
     ├── __tests__/
     ├── app.js
     ├── broker/
-    │   └── broker.js
+    │   ├── broker.js
+    │   └── listener.js
     ├── controllers/
     │   └── product.controller.js
     ├── db/
-    │   └── db.js
+    │   ├── db.js
+    │   └── redis.js
     ├── middlewares/
     │   ├── auth.middleware.js
-    │   └── product.validator.js
+    │   ├── product.validator.js
+    │   └── rateLimit.middleware.js
     ├── models/
     │   └── product.model.js
     ├── routes/
@@ -49,6 +53,11 @@ product/
 ```
 
 ## How it works
+
+### Read caching (Redis)
+
+- `GET /api/products` and `GET /api/products/:id` check Redis first (60s TTL) and fall back to MongoDB (`.lean()`) on cache miss or Redis unavailability.
+- Catalog list keys are versioned (`products:list:version`), so `POST`, `PATCH`, `DELETE`, and `PAYMENT_PRODUCT.PAYMENT_COMPLETED` stock decrements invalidate affected entries in O(1) without `KEYS *` scans.
 
 ### Create product
 
@@ -89,6 +98,8 @@ sequenceDiagram
 | Queue | Consumer |
 |---|---|
 | `PRODUCT_SELLER_DASHBOARD.PRODUCT_CREATED` | Seller Dashboard |
+| `PRODUCT_SELLER_DASHBOARD.PRODUCT_UPDATED` | Seller Dashboard |
+| `PRODUCT_SELLER_DASHBOARD.PRODUCT_DELETED` | Seller Dashboard |
 | `PRODUCT_NOTIFICATION.PRODUCT_CREATED` | Notification |
 
 ## Data model: Product
@@ -137,6 +148,9 @@ Create `.env` inside this folder.
 | `IMAGEKIT_PUBLIC_KEY` | ImageKit public key |
 | `IMAGEKIT_PRIVATE_KEY` | ImageKit private key |
 | `IMAGEKIT_URL_ENDPOINT` | ImageKit URL endpoint |
+| `REDIS_HOST` | Redis host (default `localhost`) |
+| `REDIS_PORT` | Redis port (default `6379`) |
+| `REDIS_PASSWORD` | Redis password (optional) |
 
 ## Run locally
 
@@ -148,12 +162,8 @@ npm run dev
 
 ## Tests
 
-42 test cases (Jest, Supertest, in-memory MongoDB).
+44 test cases (Jest, Supertest, in-memory MongoDB, `MockRedis`).
 
 ```bash
 npm test
 ```
-
-## Known limitations
-
-- Update and delete events are not published, so the Seller Dashboard copy can go stale.

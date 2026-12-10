@@ -1,5 +1,6 @@
 import { ProductModel } from "../models/product.model.js";
 import { subscribeToQueue } from "./broker.js";
+import { invalidateProductCache } from "../db/redis.js";
 
 /**
  * Decrement product stock when payment is verified.
@@ -13,10 +14,15 @@ export function setListeners() {
             const qty = Number(item.quantity ?? 0);
             if (!productId || qty <= 0) continue;
 
-            await ProductModel.findOneAndUpdate(
+            const updated = await ProductModel.findOneAndUpdate(
                 { _id: productId, stock: { $gte: qty } },
                 { $inc: { stock: -qty } },
             );
+
+            // Stock change hone par stale product cache clear karo
+            if (updated) {
+                await invalidateProductCache(productId);
+            }
         }
     });
 }

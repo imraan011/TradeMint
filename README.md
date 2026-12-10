@@ -18,7 +18,7 @@
 
 - JWT auth with refresh tokens and Redis-based logout blacklist
 - Buyer and seller roles
-- Product catalogue with image upload, search and price filters
+- Product catalogue with image upload, search, price filters and Redis read caching
 - Cart and server-side priced checkout
 - Razorpay payments with signature verification
 - Event-driven email notifications over RabbitMQ

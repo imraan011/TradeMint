@@ -7,6 +7,7 @@ import "dotenv/config";
 import { beforeAll, afterAll, afterEach, jest } from "@jest/globals";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import mongoose from "mongoose";
+import { redis } from "../db/redis.js";
 
 // Windows pe MongoDB startup time le sakta hai
 jest.setTimeout(60000);
@@ -30,4 +31,5 @@ afterEach(async () => {
     for (const key in collections) {
         await collections[key].deleteMany({});
     }
+    await redis.quit();
 });
