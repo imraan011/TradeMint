@@ -7,6 +7,12 @@
   gap: 36px;
 }
 
+.entryOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
 .hero {
   background-color: var(--surface);
   border: 1px solid var(--border);

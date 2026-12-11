@@ -1,0 +1,204 @@
+.viewport {
+  position: relative;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: #070910;
+  color: #f8fafc;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  touch-action: none;
+}
+
+.gridBg {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#1e293b 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 60%, transparent 100%);
+  opacity: 0.7;
+}
+
+.glowBg {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(37, 99, 235, 0.22) 0%, transparent 72%);
+}
+
+.ringInner,
+.ringOuter {
+  pointer-events: none;
+  position: absolute;
+  border-radius: 9999px;
+}
+
+.ringInner {
+  height: 48vmin;
+  width: 48vmin;
+  border: 1px solid rgba(96, 165, 250, 0.14);
+}
+
+.ringOuter {
+  height: 76vmin;
+  width: 76vmin;
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.anchor {
+  pointer-events: none;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 24px;
+  max-width: 38rem;
+  will-change: transform, opacity;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.36em;
+  color: #60a5fa;
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: clamp(2.75rem, 8vw, 5.75rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 55%, rgba(255, 255, 255, 0.38) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  margin-top: 16px;
+  max-width: 36ch;
+  font-size: clamp(0.875rem, 1.4vw, 1rem);
+  font-weight: 300;
+  color: #94a3b8;
+}
+
+.prompt {
+  pointer-events: none;
+  position: absolute;
+  bottom: 32px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  color: #94a3b8;
+}
+
+.promptLine {
+  height: 24px;
+  width: 1px;
+  background: linear-gradient(180deg, #3b82f6 0%, transparent 100%);
+}
+
+.skipBtn {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 30;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: rgba(96, 165, 250, 0.7);
+    background: rgba(30, 41, 59, 0.85);
+    outline: none;
+  }
+}
+
+.plane {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.cardWrap {
+  pointer-events: auto;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  aspect-ratio: 4 / 5;
+  will-change: transform, opacity;
+  user-select: none;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.card {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0f172a;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+
+  &:hover {
+    border-color: rgba(96, 165, 250, 0.75);
+    box-shadow: 0 25px 50px -12px rgba(37, 99, 235, 0.28);
+
+    .cardImg {
+      transform: scale(1.08);
+    }
+  }
+}
+
+.cardImg {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.7s ease-out;
+}
+
+.cardOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 35%, rgba(0, 0, 0, 0.82) 100%);
+  display: flex;
+  align-items: flex-end;
+  padding: 16px 20px;
+}
+
+.cardTitle {
+  font-size: clamp(0.7rem, 1vw, 0.85rem);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}

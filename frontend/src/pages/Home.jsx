@@ -1,10 +1,12 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useProducts } from "@/hooks/useProducts";
 import { getErrorMessage } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { ProductGrid } from "@/components/product/ProductGrid";
+import { PerspectiveTunnelHero } from "@/components/home/PerspectiveTunnelHero";
+import { MetroHero } from "@/components/home/MetroHero";
 import styles from "./Home.module.scss";
 
 const QUICK_TILES = [
@@ -15,9 +17,23 @@ const QUICK_TILES = [
 ];
 
 export function Home() {
+  const [entryStage, setEntryStage] = useState(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return "done";
+    }
+    return "tunnel";
+  });
+
   useEffect(() => {
     document.title = "TradeMint — Online Marketplace";
   }, []);
+
+  const handleTunnelComplete = useCallback(() => setEntryStage("metro"), []);
+  const handleMetroBack = useCallback(() => setEntryStage("tunnel"), []);
+  const handleUnlock = useCallback(() => setEntryStage("done"), []);
 
   const { data: products = [], isLoading, isError, error, refetch } = useProducts({
     limit: 8,
@@ -25,6 +41,23 @@ export function Home() {
 
   return (
     <div className={styles.page}>
+      {entryStage !== "done" && (
+        <div className={styles.entryOverlay}>
+          {entryStage === "tunnel" ? (
+            <PerspectiveTunnelHero
+              initialProgress={0}
+              onComplete={handleTunnelComplete}
+              onSkip={handleUnlock}
+            />
+          ) : (
+            <MetroHero
+              onComplete={handleUnlock}
+              onBack={handleMetroBack}
+              onSkip={handleUnlock}
+            />
+          )}
+        </div>
+      )}
       <section className={styles.hero}>
         <div className={styles.heroContent}>
           <span className={styles.eyebrow}>TradeMint Marketplace</span>
