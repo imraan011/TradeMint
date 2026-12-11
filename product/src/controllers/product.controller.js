@@ -259,16 +259,6 @@ export async function deleteProductController(req, res) {
     }
 
     try {
-        const cacheKey = `product:id:${id}`;
-        const cachedProduct = await getCachedJson(cacheKey);
-        if (cachedProduct) {
-            return res.status(200).json({
-                success: true,
-                message: "Product fetched successfully",
-                productData: cachedProduct,
-            });
-        }
-
         const product = await ProductModel.findById(id).lean();
         if (!product) {
             return res.status(404).json({
@@ -276,8 +266,6 @@ export async function deleteProductController(req, res) {
                 error: { message: "Product not found" },
             });
         }
-
-        await setCachedJson(cacheKey, product);
 
         const userRole = String(req.user.role || req.user.roles || "").toUpperCase();
         const isAdmin = userRole === "ADMIN";

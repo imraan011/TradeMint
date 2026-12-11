@@ -77,4 +77,29 @@ describe("Product Redis Caching & Invalidation", () => {
         expect(secondList.status).toBe(200);
         expect(secondList.body.data.products).toHaveLength(2);
     });
+
+    it("deletes a cached product and invalidates its cache on DELETE", async () => {
+        const created = await ProductModel.create({
+            title: "Delete Cached Product",
+            description: "To be deleted",
+            price: { amount: 1500, currency: "INR" },
+            seller: sellerId,
+            image: [{ url: "https://ik.imagekit.io/test/d.png", thumbnail: "t", id: "3" }],
+        });
+
+        // Populate cache first
+        const getRes = await request(app).get(`/api/products/${created._id}`);
+        expect(getRes.status).toBe(200);
+
+        // DELETE must actually delete, not return cached product
+        const delRes = await request(app)
+            .delete(`/api/products/${created._id}`)
+            .set("Authorization", `Bearer ${sellerToken}`);
+        expect(delRes.status).toBe(200);
+        expect(delRes.body.message).toBe("Product deleted successfully");
+
+        // Subsequent GET must return 404
+        const afterDelRes = await request(app).get(`/api/products/${created._id}`);
+        expect(afterDelRes.status).toBe(404);
+    });
 });
