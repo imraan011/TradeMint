@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Production builds
+dist/
+*/dist/
+build/
+*/build/
+.next/
+out/
+
+# Logs and coverage
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+coverage/
+.nyc_output/
+
+# Cache and environment
+.cache/
+.turbo/
+.env*
+!.env.example
+
+# Git and OS metadata
+.git/
+.DS_Store
+Thumbs.db
