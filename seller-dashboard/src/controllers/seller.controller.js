@@ -16,6 +16,7 @@ export async function getMetrics(req, res) {
                 totalSales: 0,
                 totalRevenue: 0,
                 topProducts: [],
+                salesByDate: [],
             });
         }
 
@@ -37,20 +38,51 @@ export async function getMetrics(req, res) {
         const paidOrders = orders.filter((o) => paidOrderIds.has(o._id.toString()));
 
         let totalRevenue = 0;
+        const productSalesMap = new Map();
+        const salesByDateMap = new Map();
+
         for (const order of paidOrders) {
+            const dateKey = new Date(order.createdAt || Date.now()).toISOString().slice(0, 10);
+            const dayEntry = salesByDateMap.get(dateKey) || { date: dateKey, orders: 0, revenue: 0 };
+            dayEntry.orders += 1;
+
             for (const item of order.items ?? []) {
-                if (productIdSet.has(item.productId.toString())) {
-                    totalRevenue += (item.price?.amount ?? 0) * (item.quantity ?? 0);
+                const pid = item.productId.toString();
+                if (productIdSet.has(pid)) {
+                    const qty = item.quantity ?? 0;
+                    const itemRevenue = (item.price?.amount ?? 0) * qty;
+                    totalRevenue += itemRevenue;
+                    dayEntry.revenue += itemRevenue;
+
+                    const stats = productSalesMap.get(pid) || { salesCount: 0, revenue: 0 };
+                    stats.salesCount += qty;
+                    stats.revenue += itemRevenue;
+                    productSalesMap.set(pid, stats);
                 }
             }
+
+            salesByDateMap.set(dateKey, dayEntry);
         }
 
-        const topProducts = sellerProducts.slice(0, 5);
+        const topProducts = sellerProducts
+            .map((p) => {
+                const stats = productSalesMap.get(p._id.toString()) || { salesCount: 0, revenue: 0 };
+                return {
+                    ...p.toObject(),
+                    salesCount: stats.salesCount,
+                    revenue: stats.revenue,
+                };
+            })
+            .sort((a, b) => b.salesCount - a.salesCount || b.revenue - a.revenue)
+            .slice(0, 5);
+
+        const salesByDate = Array.from(salesByDateMap.values()).sort((a, b) => a.date.localeCompare(b.date));
 
         return res.json({
             totalSales: paidOrders.length,
             totalRevenue,
             topProducts,
+            salesByDate,
         });
     } catch (error) {
         console.error("Error fetching seller metrics:", error);

@@ -375,7 +375,7 @@ export const updateOrderStatusController = async (req, res) => {
             }
 
             try {
-                const batchRes = await axios.post(`${PRODUCT_SERVICE_URL}/api/products/batch`, { productIds });
+                const batchRes = await axios.post(`${PRODUCT_SERVICE_URL}/api/products/batch`, { ids: productIds });
                 const products = batchRes.data?.data?.products || [];
                 const ownsProduct = products.some((p) => String(p.seller) === userId);
 

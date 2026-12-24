@@ -9,6 +9,8 @@ import {
     setCachedJson,
 } from "../db/redis.js";
 
+const MAX_BATCH_IDS = 50;
+
 //accept multipart/form-data with images : {title , description, price.amount, price.currency, images[] }
 export async function createProductController(req, res) {
     try {
