@@ -214,9 +214,26 @@ export async function updateProductController(req, res) {
             });
         }
 
-        const { title, description } = req.body;
+        const { title, description, stock } = req.body;
         const rawAmount = req.body.price?.amount ?? req.body["price.amount"] ?? req.body.amount;
         const rawCurrency = req.body.price?.currency ?? req.body["price.currency"] ?? req.body.currency;
+
+        if (stock !== undefined) {
+            const parsedStock = Number(stock);
+            if (!Number.isInteger(parsedStock) || parsedStock < 0) {
+                return res.status(400).json({
+                    success: false,
+                    error: { message: "Stock must be a non-negative integer" },
+                });
+            }
+            product.stock = parsedStock;
+        }
+
+        if (req.files && req.files.length > 0) {
+            product.images = await Promise.all(req.files.map((file) => uploadImage({ buffer: file.buffer })));
+        } else if (Array.isArray(req.body.images)) {
+            product.images = req.body.images;
+        }
 
         const price = {};
         if (rawAmount !== undefined) {

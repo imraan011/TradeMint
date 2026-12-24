@@ -47,6 +47,7 @@ router.patch(
     "/:id",
     productWriteLimiter,
     createAuthMiddleware(["Seller", "Admin", "SELLER", "ADMIN"]),
+    upload.array("images", 5),
     updateProductValidator,
     updateProductController,
 );
