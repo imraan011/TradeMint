@@ -364,6 +364,33 @@ export const updateOrderStatusController = async (req, res) => {
                     error: { message: "Payment must be completed before confirming order" },
                 });
             }
+        } else if (role === "SELLER") {
+            // Seller sirf unhi orders ka status badal sakta hai jisme uska product ho
+            const productIds = (order.items || []).map((item) => item.productId);
+            if (productIds.length === 0) {
+                return res.status(403).json({
+                    success: false,
+                    error: { message: "Forbidden! You can only update orders containing your products" },
+                });
+            }
+
+            try {
+                const batchRes = await axios.post(`${PRODUCT_SERVICE_URL}/api/products/batch`, { productIds });
+                const products = batchRes.data?.data?.products || [];
+                const ownsProduct = products.some((p) => String(p.seller) === userId);
+
+                if (!ownsProduct) {
+                    return res.status(403).json({
+                        success: false,
+                        error: { message: "Forbidden! You can only update orders containing your products" },
+                    });
+                }
+            } catch {
+                return res.status(502).json({
+                    success: false,
+                    error: { message: "Failed to verify seller ownership for this order" },
+                });
+            }
         }
 
         if (nextStatus === "shipped") {
