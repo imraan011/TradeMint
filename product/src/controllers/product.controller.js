@@ -35,12 +35,16 @@ export async function createProductController(req, res) {
         const uploadedImages = await Promise.all(req.files.map((file) => uploadImage({ buffer: file.buffer })));
 
         const stock = req.body.stock !== undefined ? Number(req.body.stock) : 10;
+        const category = req.body.category ? String(req.body.category).trim() : "General";
+        const sellerName = req.user.fullname || req.user.fullName || req.user.username || req.body.sellerName || "Seller";
 
         const product = await ProductModel.create({
             title,
             description,
             price,
             seller: sellerId,
+            sellerName,
+            category,
             stock,
             image: uploadedImages.map((img) => ({
                 url: img.url,
@@ -75,7 +79,7 @@ export async function createProductController(req, res) {
 
 export async function getProductController(req, res) {
     try {
-        const { q, skip = 0, limit = 20 } = req.query;
+        const { q, category, sort, skip = 0, limit = 20 } = req.query;
         const minPrice = req.query.minprice ?? req.query.minPrice;
         const maxPrice = req.query.maxprice ?? req.query.maxPrice;
 
@@ -84,6 +88,9 @@ export async function getProductController(req, res) {
         // Title aur description pe full-text search
         if (q) {
             filter.$text = { $search: q };
+        }
+        if (category) {
+            filter.category = String(category).trim();
         }
 
         // Price range filter
@@ -100,9 +107,19 @@ export async function getProductController(req, res) {
             };
         }
 
+        const sortMap = {
+            price_asc: { "price.amount": 1 },
+            price_desc: { "price.amount": -1 },
+            rating: { averageRating: -1 },
+            newest: { createdAt: -1 },
+        };
+        const sortOption = sortMap[sort] || { createdAt: -1 };
+
         const cappedLimit = Math.min(Number(limit), 20);
         const cacheKey = await buildProductListCacheKey({
             q,
+            category,
+            sort,
             minPrice,
             maxPrice,
             skip: Number(skip),
@@ -119,6 +136,7 @@ export async function getProductController(req, res) {
         }
 
         const products = await ProductModel.find(filter)
+            .sort(sortOption)
             .skip(Number(skip))
             .limit(cappedLimit) // Limit ko 20 se zyada nahi hone denge
             .lean();
@@ -214,7 +232,7 @@ export async function updateProductController(req, res) {
             });
         }
 
-        const { title, description, stock } = req.body;
+        const { title, description, stock, category } = req.body;
         const rawAmount = req.body.price?.amount ?? req.body["price.amount"] ?? req.body.amount;
         const rawCurrency = req.body.price?.currency ?? req.body["price.currency"] ?? req.body.currency;
 
@@ -246,6 +264,7 @@ export async function updateProductController(req, res) {
         // Update product fields
         if (title !== undefined) product.title = title;
         if (description !== undefined) product.description = description;
+        if (category !== undefined) product.category = String(category).trim();
         if (price.amount !== undefined) product.price.amount = price.amount;
         if (price.currency !== undefined) product.price.currency = price.currency;
 
@@ -335,8 +354,6 @@ export async function getProductsBySellerController(req, res) {
     }
 }
 
-const MAX_BATCH_IDS = 50;
-
 export async function getProductsBatchController(req, res) {
     const { ids } = req.body ?? {};
     if (!Array.isArray(ids) || ids.length === 0) {
@@ -374,5 +391,102 @@ export async function getProductsBatchController(req, res) {
             success: false,
             error: { message: `Internal server error: ${error.message}` },
         });
+    }
+}
+
+export async function addProductReviewController(req, res) {
+    const { id } = req.params;
+    const rating = Number(req.body?.rating);
+    const comment = req.body?.comment ? String(req.body.comment).trim() : "";
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({ success: false, error: { message: "Invalid product ID" } });
+    }
+    if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+        return res.status(400).json({ success: false, error: { message: "Rating must be between 1 and 5" } });
+    }
+
+    try {
+        const product = await ProductModel.findById(id);
+        if (!product) {
+            return res.status(404).json({ success: false, error: { message: "Product not found" } });
+        }
+
+        const userId = String(req.user.id || req.user._id);
+        const userName = req.user.fullname || req.user.fullName || req.user.username || "Buyer";
+
+        const existingIndex = product.reviews.findIndex((r) => r.user.toString() === userId);
+        if (existingIndex >= 0) {
+            product.reviews[existingIndex].rating = rating;
+            product.reviews[existingIndex].comment = comment;
+            product.reviews[existingIndex].userName = userName;
+        } else {
+            product.reviews.push({ user: userId, userName, rating, comment });
+        }
+
+        product.reviewCount = product.reviews.length;
+        const totalRating = product.reviews.reduce((sum, r) => sum + r.rating, 0);
+        product.averageRating = Number((totalRating / product.reviewCount).toFixed(1));
+
+        await product.save();
+        await invalidateProductCache(id);
+
+        return res.status(200).json({
+            success: true,
+            message: "Review saved successfully",
+            data: {
+                averageRating: product.averageRating,
+                reviewCount: product.reviewCount,
+                reviews: product.reviews,
+            },
+        });
+    } catch (error) {
+        return res.status(500).json({ success: false, error: { message: `Internal server error: ${error.message}` } });
+    }
+}
+
+export async function toggleWishlistController(req, res) {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({ success: false, error: { message: "Invalid product ID" } });
+    }
+
+    try {
+        const product = await ProductModel.findById(id);
+        if (!product) {
+            return res.status(404).json({ success: false, error: { message: "Product not found" } });
+        }
+
+        const userId = String(req.user.id || req.user._id);
+        const idx = product.wishlistedBy.findIndex((u) => u.toString() === userId);
+        const wishlisted = idx === -1;
+
+        if (wishlisted) {
+            product.wishlistedBy.push(userId);
+        } else {
+            product.wishlistedBy.splice(idx, 1);
+        }
+
+        await product.save();
+        return res.status(200).json({
+            success: true,
+            message: wishlisted ? "Added to wishlist" : "Removed from wishlist",
+            data: { wishlisted },
+        });
+    } catch (error) {
+        return res.status(500).json({ success: false, error: { message: `Internal server error: ${error.message}` } });
+    }
+}
+
+export async function getWishlistController(req, res) {
+    try {
+        const userId = String(req.user.id || req.user._id);
+        const products = await ProductModel.find({ wishlistedBy: userId }).lean();
+        return res.status(200).json({
+            success: true,
+            data: { products },
+        });
+    } catch (error) {
+        return res.status(500).json({ success: false, error: { message: `Internal server error: ${error.message}` } });
     }
 }

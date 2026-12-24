@@ -13,7 +13,11 @@ async function checkProductStock(productId, desiredQty) {
             message: product.stock <= 0 ? "Product is out of stock" : `Only ${product.stock} left in stock`,
         };
     }
-    return { ok: true };
+    return { ok: true, price: Number(product.price?.amount ?? product.price ?? 0) };
+}
+
+function calculateTotalAmount(items) {
+    return items.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
 }
 
 export async function getCartController(req, res) {
@@ -91,10 +95,12 @@ export async function addToCartController(req, res) {
 
         if (existingItemIndex >= 0) {
             cart.items[existingItemIndex].quantity = nextQty;
+            cart.items[existingItemIndex].price = stockCheck.price;
         } else {
-            cart.items.push({ productId, quantity });
+            cart.items.push({ productId, quantity, price: stockCheck.price });
         }
 
+        cart.totalAmount = calculateTotalAmount(cart.items);
         await cart.save();
 
         return res.status(200).json({
@@ -146,10 +152,12 @@ export async function updateCartItemController(req, res) {
                     error: { message: stockCheck.message },
                 });
             }
-            // Item ki quantity update karo
+            // Item ki quantity aur price update karo
             cart.items[existingItemIndex].quantity = quantity;
+            cart.items[existingItemIndex].price = stockCheck.price;
         }
 
+        cart.totalAmount = calculateTotalAmount(cart.items);
         await cart.save();
 
         return res.status(200).json({
@@ -199,6 +207,7 @@ export async function removeCartItemController(req, res) {
 
         // Item ko cart se remove karo
         cart.items.splice(existingItemIndex, 1);
+        cart.totalAmount = calculateTotalAmount(cart.items);
 
         await cart.save();
 

@@ -9,6 +9,9 @@ import {
     getProductsBatchController,
     getProductsBySellerController,
     updateProductController,
+    addProductReviewController,
+    toggleWishlistController,
+    getWishlistController,
 } from "../controllers/product.controller.js";
 import { createProductValidator, updateProductValidator } from "../middlewares/product.validator.js";
 import { createRateLimiter } from "../middlewares/rateLimit.middleware.js";
@@ -39,8 +42,15 @@ router.post("/batch", getProductsBatchController);
 // GET /api/products/seller/:sellerId route
 router.get("/seller", createAuthMiddleware(["Seller", "Admin", "SELLER", "ADMIN"]), getProductsBySellerController);
 
+// GET /api/products/wishlist (must be before /:id)
+router.get("/wishlist", createAuthMiddleware(["User", "USER", "Seller", "SELLER", "Admin", "ADMIN"]), getWishlistController);
+
 //GET /api/products/:id route
 router.get("/:id", getProductByIdController);
+
+// POST /api/products/:id/reviews & /:id/wishlist
+router.post("/:id/reviews", productWriteLimiter, createAuthMiddleware(["User", "USER"]), addProductReviewController);
+router.post("/:id/wishlist", productWriteLimiter, createAuthMiddleware(["User", "USER"]), toggleWishlistController);
 
 //PATCH /api/products/:id route // protected route
 router.patch(

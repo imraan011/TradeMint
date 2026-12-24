@@ -23,6 +23,15 @@ const productSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         required: true,
     },
+    sellerName: {
+        type: String,
+        default: "Seller",
+    },
+    category: {
+        type: String,
+        default: "General",
+        trim: true,
+    },
     image: [
         {
             url: String,
@@ -34,7 +43,29 @@ const productSchema = new mongoose.Schema({
         type: Number,
         default: 0,
     },
-});
+    reviews: [
+        {
+            user: { type: mongoose.Schema.Types.ObjectId, required: true },
+            userName: { type: String, default: "Buyer" },
+            rating: { type: Number, required: true, min: 1, max: 5 },
+            comment: { type: String, trim: true },
+            createdAt: { type: Date, default: Date.now },
+        },
+    ],
+    averageRating: {
+        type: Number,
+        default: 0,
+    },
+    reviewCount: {
+        type: Number,
+        default: 0,
+    },
+    wishlistedBy: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+        },
+    ],
+}, { timestamps: true });
 
 productSchema.index({
     title: "text",

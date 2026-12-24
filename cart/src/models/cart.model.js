@@ -11,6 +11,11 @@ const cartItemSchema = new mongoose.Schema(
             required: true,
             min: 1,
         },
+        price: {
+            type: Number,
+            default: 0,
+            min: 0,
+        },
     },
     { _id: false },
 );
