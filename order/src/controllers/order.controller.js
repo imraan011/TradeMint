@@ -377,12 +377,19 @@ export const updateOrderStatusController = async (req, res) => {
             try {
                 const batchRes = await axios.post(`${PRODUCT_SERVICE_URL}/api/products/batch`, { ids: productIds });
                 const products = batchRes.data?.data?.products || [];
-                const ownsProduct = products.some((p) => String(p.seller) === userId);
+                const uniqueProductCount = new Set(productIds.map(String)).size;
+                const ownsAllProducts =
+                    products.length === uniqueProductCount && products.every((p) => String(p.seller) === userId);
 
-                if (!ownsProduct) {
+                if (!ownsAllProducts) {
+                    const ownsAny = products.some((p) => String(p.seller) === userId);
                     return res.status(403).json({
                         success: false,
-                        error: { message: "Forbidden! You can only update orders containing your products" },
+                        error: {
+                            message: ownsAny
+                                ? "Forbidden! Mixed-seller orders can only be updated by an admin"
+                                : "Forbidden! You can only update orders containing your products",
+                        },
                     });
                 }
             } catch {

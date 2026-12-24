@@ -250,9 +250,14 @@ export async function updateProductController(req, res) {
         }
 
         if (req.files && req.files.length > 0) {
-            product.images = await Promise.all(req.files.map((file) => uploadImage({ buffer: file.buffer })));
-        } else if (Array.isArray(req.body.images)) {
-            product.images = req.body.images;
+            const uploadedImages = await Promise.all(req.files.map((file) => uploadImage({ buffer: file.buffer })));
+            product.image = uploadedImages.map((img) => ({
+                url: img.url,
+                thumbnail: img.thumbnailUrl,
+                id: img.id,
+            }));
+        } else if (Array.isArray(req.body.image ?? req.body.images)) {
+            product.image = req.body.image ?? req.body.images;
         }
 
         const price = {};
