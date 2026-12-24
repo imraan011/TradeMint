@@ -336,6 +336,34 @@ export const updateOrderStatusController = async (req, res) => {
                     error: { message: "Forbidden" },
                 });
             }
+
+            if (order.status !== "pending") {
+                return res.status(400).json({
+                    success: false,
+                    error: { message: "Only pending orders can be confirmed" },
+                });
+            }
+
+            // Verify payment status from payment service before confirming order
+            const token = req.cookies?.token || req.headers.authorization?.split(" ")[1];
+            const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
+            const paymentServiceUrl = process.env.PAYMENT_SERVICE_URL || "http://localhost:3004";
+            try {
+                const paymentRes = await axios.get(`${paymentServiceUrl}/api/payments/order/${orderId}`, {
+                    headers: authHeaders,
+                });
+                if (paymentRes.data?.payment?.status !== "completed") {
+                    return res.status(402).json({
+                        success: false,
+                        error: { message: "Payment must be completed before confirming order" },
+                    });
+                }
+            } catch {
+                return res.status(402).json({
+                    success: false,
+                    error: { message: "Payment must be completed before confirming order" },
+                });
+            }
         }
 
         if (nextStatus === "shipped") {

@@ -195,3 +195,48 @@ export const getPaymentByIdController = async (req, res) => {
         return res.status(500).json({ success: false, error: { message: error.message || "Internal server error" } });
     }
 };
+
+export const getPaymentByOrderIdController = async (req, res) => {
+    const { orderId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(orderId)) {
+        return res.status(400).json({
+            success: false,
+            error: { message: "Invalid order ID format" },
+        });
+    }
+
+    try {
+        // Latest payment record nikalo order ke liye
+        const payment = await PaymentModel.findOne({ order: orderId }).sort({ createdAt: -1 });
+
+        if (!payment) {
+            return res.status(404).json({
+                success: false,
+                error: { message: "Payment record not found" },
+            });
+        }
+
+        const currentUser = req.user;
+        const currentUserId = currentUser.id || currentUser._id;
+        const userRoles = currentUser.role || currentUser.roles || [];
+        const isAdmin = Array.isArray(userRoles)
+            ? userRoles.map((r) => String(r).toUpperCase()).includes("ADMIN")
+            : String(userRoles).toUpperCase() === "ADMIN";
+
+        if (!isAdmin && payment.user.toString() !== currentUserId.toString()) {
+            return res.status(403).json({
+                success: false,
+                error: { message: "Forbidden! You do not have permission to view this payment" },
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            payment,
+        });
+    } catch (error) {
+        console.error("Error fetching payment by order:", error);
+        return res.status(500).json({ success: false, error: { message: error.message || "Internal server error" } });
+    }
+};
