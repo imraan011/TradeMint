@@ -115,7 +115,8 @@ export async function getProductController(req, res) {
             rating: { averageRating: -1 },
             newest: { createdAt: -1 },
         };
-        const sortOption = sortMap[sort] || { createdAt: -1 };
+        // _id breaks ties, otherwise skip/limit can repeat products between pages
+        const sortOption = { ...(sortMap[sort] || sortMap.newest), _id: -1 };
 
         const cappedLimit = Math.min(Number(limit), 20);
         const cacheKey = await buildProductListCacheKey({

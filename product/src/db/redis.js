@@ -101,9 +101,9 @@ export async function setCachedJson(key, value, ttlSeconds = PRODUCT_CACHE_TTL_S
  * Build a versioned cache key for catalog list queries so O(1) version bumps
  * invalidate all cached pages without expensive Redis KEYS scans.
  */
-export async function buildProductListCacheKey({ q, minPrice, maxPrice, skip, limit }) {
+export async function buildProductListCacheKey({ q, category, sort, minPrice, maxPrice, skip, limit }) {
     const version = (await getCachedJson(LIST_VERSION_KEY)) ?? 0;
-    return `products:list:v${version}:q=${q ?? ""}:min=${minPrice ?? ""}:max=${maxPrice ?? ""}:skip=${skip}:limit=${limit}`;
+    return `products:list:v${version}:q=${q ?? ""}:cat=${category ?? ""}:sort=${sort ?? ""}:min=${minPrice ?? ""}:max=${maxPrice ?? ""}:skip=${skip}:limit=${limit}`;
 }
 
 /**
