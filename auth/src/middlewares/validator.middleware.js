@@ -17,8 +17,12 @@ async function verifyEmailDomain(value) {
             throw new Error("email domain does not accept mail");
         }
         return true;
-    } catch {
-        throw new Error("Please use a valid email address with an active mail domain");
+    } catch (err) {
+        // Agar domain exist nahi karta ya MX record missing hai tabhi reject karo; DNS timeout/network error par allow karo
+        if (err.code === "ENOTFOUND" || err.code === "ENODATA" || err.message === "email domain does not accept mail") {
+            throw new Error("Please use a valid email address with an active mail domain");
+        }
+        return true;
     }
 }
 
