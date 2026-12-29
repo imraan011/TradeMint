@@ -52,8 +52,11 @@ export default function SellerOrders() {
   const [params, setParams] = useSearchParams();
   const filter = params.get("status") ?? "all";
   const { data, error, loading, reload, setData } = useLoad(async () => {
-    const [orders, products] = await Promise.all([api("/seller/dashboard/orders"), api("/seller/dashboard/products")]);
-    return { orders, titles: Object.fromEntries(products.products.map((p) => [p._id, p.title])) };
+    const [orderRes, productRes] = await Promise.all([api("/orders/seller"), api("/products/seller")]);
+    return {
+      orders: orderRes.orders ?? [],
+      titles: Object.fromEntries((productRes.products ?? []).map((p) => [p._id, p.title])),
+    };
   }, []);
   const shown = data?.orders.filter((o) => filter === "all" || o.status.toLowerCase() === filter) ?? [];
   const onChange = (id, status) => setData((d) => ({ ...d, orders: d.orders.map((o) => (o._id === id ? { ...o, status } : o)) }));

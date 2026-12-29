@@ -4,6 +4,7 @@ import {
     createOrderController,
     deleteOrderController,
     getOrderByIdController,
+    getSellerOrdersController,
     getUserOrdersController,
     updateOrderAddressController,
     updateOrderStatusController,
@@ -20,6 +21,8 @@ const orderWriteLimiter = createRateLimiter({
 router.post("/", orderWriteLimiter, createAuthMiddleware(["User", "USER"]), createOrderValidations, createOrderController);
 
 router.get("/me", createAuthMiddleware(["User", "USER"]), getUserOrdersController);
+
+router.get("/seller", createAuthMiddleware(["Seller", "SELLER", "Admin", "ADMIN"]), getSellerOrdersController);
 
 router.get("/:orderId", createAuthMiddleware(["User", "USER"]), getOrderByIdController);
 

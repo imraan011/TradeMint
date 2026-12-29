@@ -38,7 +38,7 @@ export default function CartDrawer() {
   const run = (p) => p.then(() => setProblem(""), (e) => setProblem(e.message));
 
   return (
-    <Dialog isOpen={cartOpen} onOpenChange={setCartOpen} width="min(440px, 100vw)" position={{ top: 0, right: 0 }}>
+    <Dialog isOpen={cartOpen} onOpenChange={setCartOpen} width="min(560px, 94vw)">
       <div className="drawer">
         <DialogHeader title="Your cart" onOpenChange={setCartOpen} />
         <Problem message={problem || error} />
@@ -46,21 +46,23 @@ export default function CartDrawer() {
           <EmptyState title="Your cart is empty" actions={<Button label="Browse the shop" onClick={() => { setCartOpen(false); navigate("/shop"); }} />} />
         ) : (
           <>
-            {lines.map((l) => (
-              <div className="line" key={l.productId}>
-                <img src={img(l.product, 120)} alt="" />
-                <div>
-                  <strong>{l.product?.title ?? "Product"}</strong>
-                  <span className="fig">{money(l.unit)}</span>
-                  <div className="qty">
-                    <Button size="sm" label="Less" onClick={() => run(setQuantity(l.productId, l.quantity - 1))} />
-                    <span className="fig">{l.quantity}</span>
-                    <Button size="sm" label="More" onClick={() => run(setQuantity(l.productId, l.quantity + 1))} />
-                    <Button size="sm" variant="ghost" label="Remove" onClick={() => run(removeItem(l.productId))} />
+            <div className="cart-lines">
+              {lines.map((l) => (
+                <div className="line" key={l.productId}>
+                  <img src={img(l.product, 120)} alt="" />
+                  <div>
+                    <strong>{l.product?.title ?? "Product"}</strong>
+                    <span className="fig">{money(l.unit)}</span>
+                    <div className="qty">
+                      <Button size="sm" label="Less" onClick={() => run(setQuantity(l.productId, l.quantity - 1))} />
+                      <span className="fig">{l.quantity}</span>
+                      <Button size="sm" label="More" onClick={() => run(setQuantity(l.productId, l.quantity + 1))} />
+                      <Button size="sm" variant="ghost" label="Remove" onClick={() => run(removeItem(l.productId))} />
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
             <BillRows totals={totals} />
             <Button variant="primary" size="lg" label="Checkout" onClick={() => { setCartOpen(false); navigate("/checkout"); }} />
           </>

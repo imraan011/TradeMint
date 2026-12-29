@@ -149,6 +149,32 @@ export const getUserOrdersController = async (req, res) => {
     }
 };
 
+export const getSellerOrdersController = async (req, res) => {
+    try {
+        const token = req.cookies?.token || req.headers.authorization?.split(" ")[1];
+        const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
+        const productRes = await axios.get(`${PRODUCT_SERVICE_URL}/api/products/seller?limit=100`, {
+            headers: authHeaders,
+        });
+        const sellerProducts = productRes.data?.products || [];
+        if (sellerProducts.length === 0) {
+            return res.status(200).json({ success: true, orders: [] });
+        }
+
+        const productIds = sellerProducts.map((p) => p._id);
+        const orders = await OrderModel.find({ "items.productId": { $in: productIds } })
+            .sort({ createdAt: -1 })
+            .lean();
+
+        return res.status(200).json({ success: true, orders });
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            error: { message: error.message || "Internal Server Error" },
+        });
+    }
+};
+
 export const getOrderByIdController = async (req, res) => {
     const { orderId } = req.params;
 

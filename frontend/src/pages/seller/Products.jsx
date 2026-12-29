@@ -65,18 +65,18 @@ function ProductForm({ product, onDone }) {
 
 export default function SellerProducts() {
   const [params] = useSearchParams();
-  const { data, error, loading, reload } = useLoad(() => api("/seller/dashboard/products").then((r) => r.products), []);
+  // Source of truth (/products/seller) se fetch karo taaki stale RabbitMQ data ki wajah se 404 na aaye
+  const { data, error, loading, reload } = useLoad(() => api("/products/seller").then((r) => r.products), []);
   const [editing, setEditing] = useState(params.has("new") ? {} : null);
   const [removing, setRemoving] = useState(null);
   const [problem, setProblem] = useState("");
   const [note, setNote] = useState("");
   const close = () => setEditing(null);
 
-  // The dashboard copy updates through RabbitMQ, so give it a moment before reading again.
   const done = () => {
     close();
-    setNote("Saved. The list updates in a moment.");
-    setTimeout(reload, 1500);
+    setNote("Saved.");
+    reload();
   };
   // Read the product service for the edit form, which also has the category.
   const edit = (p) => api(`/products/${p._id}`).then((r) => setEditing(r.productData), (e) => setProblem(e.message));
