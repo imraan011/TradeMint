@@ -30,10 +30,18 @@ export default function Checkout() {
     let order;
     try {
       const { street, city, state, pincode, country } = chosen;
-      order = (await api("/orders", { method: "POST", body: { shippingAddress: { street, city, state, pincode, country } } })).data.order;
-      await payForOrder(order._id);
-      clearLocalCart();
-      navigate(`/orders/${order._id}`);
+      const res = await api("/orders", { method: "POST", body: { shippingAddress: { street, city, state, pincode, country } } });
+      const created = res.data.orders ?? [res.data.order];
+      order = created[0];
+      if (created.length === 1) {
+        await payForOrder(order._id);
+        clearLocalCart();
+        navigate(`/orders/${order._id}`);
+      } else {
+        // Multi-seller cart splits into separate orders so each seller fulfills independently.
+        clearLocalCart();
+        navigate("/orders");
+      }
     } catch (e) {
       // The order exists once created, so an unfinished payment continues on its page.
       if (order) {

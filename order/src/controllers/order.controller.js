@@ -47,8 +47,9 @@ export const createOrderController = async (req, res) => {
         );
         const products = productBatchResponse.data?.data?.products || [];
 
-        let itemSubtotal = 0;
-        const orderItems = cartItems.map((cartItem) => {
+        // Seller ke hisaab se items group karo taaki har seller ka alag order bane
+        const groupsBySeller = new Map();
+        for (const cartItem of cartItems) {
             const product = products.find((p) => p._id.toString() === cartItem.productId.toString());
 
             if (!product) {
@@ -59,37 +60,40 @@ export const createOrderController = async (req, res) => {
                 throw new Error(`Product ${product.title} is out of stock`);
             }
 
+            const sellerKey = String(product.seller || "default");
             const unitPrice = product.price.amount;
-            const itemPrice = unitPrice * cartItem.quantity;
-            itemSubtotal += itemPrice;
-
-            return {
+            const group = groupsBySeller.get(sellerKey) || { subtotal: 0, items: [] };
+            group.subtotal += unitPrice * cartItem.quantity;
+            group.items.push({
                 productId: cartItem.productId,
                 quantity: cartItem.quantity,
                 price: {
                     amount: unitPrice,
                     currency: product.price.currency || "INR",
                 },
-            };
-        });
+            });
+            groupsBySeller.set(sellerKey, group);
+        }
 
-        // 3. Compute taxes and shipping charges
-        const tax = Math.round(itemSubtotal * 0.18);
-        const shippingCharges = itemSubtotal > 1000 ? 0 : 50;
-        const totalAmount = itemSubtotal + tax + shippingCharges;
+        // 3 & 4. Har seller group ke liye alag order create aur save karo
+        const orders = [];
+        for (const { subtotal, items } of groupsBySeller.values()) {
+            const tax = Math.round(subtotal * 0.18);
+            const shippingCharges = subtotal > 1000 ? 0 : 50;
+            const totalAmount = subtotal + tax + shippingCharges;
 
-        // 4. Create and save order in Database
-        const order = new OrderModel({
-            user: user.id || user._id,
-            shippingAddress,
-            items: orderItems,
-            status: "pending",
-            totalAmount,
-            tax,
-            shippingCharges,
-        });
-
-        await order.save();
+            const order = new OrderModel({
+                user: user.id || user._id,
+                shippingAddress,
+                items,
+                status: "pending",
+                totalAmount,
+                tax,
+                shippingCharges,
+            });
+            await order.save();
+            orders.push(order);
+        }
 
         // Order create hone ke baad user ka cart empty karo
         try {
@@ -101,12 +105,12 @@ export const createOrderController = async (req, res) => {
             console.warn("Could not clear cart after order creation:", clearErr.message);
         }
 
-        await publishToQueue("ORDER_SELLER_DASHBOARD.ORDER_CREATED", order); // Notify other services about the new order
+        await Promise.all(orders.map((order) => publishToQueue("ORDER_SELLER_DASHBOARD.ORDER_CREATED", order)));
 
         return res.status(201).json({
             success: true,
             message: "Order created successfully",
-            data: { order },
+            data: { order: orders[0], orders },
         });
     } catch (error) {
         return res.status(500).json({
