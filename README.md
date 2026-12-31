@@ -114,7 +114,7 @@ Auth signs the access token. Other services verify it locally with the shared `J
 | Payment | 3004 | Razorpay payments | Implemented | [README](./DOCS/payment-README.md) |
 | AI Buddy | 3005 | Chat assistant | In progress | [README](./DOCS/ai-buddy-README.md) |
 | Notification | 3006 | Emails | Implemented | [README](./DOCS/notification-README.md) |
-| Seller Dashboard | 3007 | Seller views | In progress | [README](./DOCS/seller-dashboard-README.md) |
+| Seller Dashboard | 3007 | Seller views | Implemented | [README](./DOCS/seller-dashboard-README.md) |
 
 The React + Vite frontend (`frontend/`) is in progress: UI components and API client are set up, routing and pages are pending.
 
